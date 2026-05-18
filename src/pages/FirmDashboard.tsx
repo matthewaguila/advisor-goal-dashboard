@@ -62,7 +62,7 @@ export default function FirmDashboard() {
       {/* Page header */}
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Firm Overview</h2>
+          <h2 className="text-xl font-bold text-gray-900">Goal Tracking</h2>
           <p className="text-sm text-gray-500 mt-0.5">YTD Performance · January – October 2025</p>        </div>
         <div className="flex items-center gap-3">
           <button
