@@ -1,7 +1,6 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
-  Users,
   UserCircle,
   Target,
   MessageSquare,
@@ -17,7 +16,6 @@ interface LayoutProps {
 
 const navItems = [
   { path: '/firm', label: 'Firm Overview', icon: Building2 },
-  { path: '/team', label: 'Teams', icon: Users },
   { path: '/individual', label: 'Advisors', icon: UserCircle },
   { path: '/goals', label: 'Goals', icon: Target },
   { path: '/coaching', label: 'Coaching', icon: MessageSquare },
