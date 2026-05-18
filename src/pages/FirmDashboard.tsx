@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MetricCard from '../components/MetricCard';
 import RevenueChart from '../components/RevenueChart';
@@ -6,14 +6,14 @@ import CoachingAlertCard from '../components/CoachingAlert';
 import GoalProgressBar from '../components/GoalProgressBar';
 import { StatusBadge } from '../components/PerformanceTable';
 import GoalStructureModal from '../components/GoalStructureModal';
+import DateRangeFilter from '../components/DateRangeFilter';
+import { getRangeData } from '../utils/dateRangeData';
+import type { DateRangeKey, CustomRange } from '../utils/dateRangeData';
 import {
   firmKPIs,
-  firmRevenueData,
   firmCoachingAlerts,
   firmInsights,
   northTeamKPIs,
-  advisorData,
-  northRegionRevenueBar,
 } from '../data/mockData';
 import {
   BarChart,
@@ -47,6 +47,13 @@ function pct(actual: number, goal: number) {
 export default function FirmDashboard() {
   const navigate = useNavigate();
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [dateRange, setDateRange] = useState<DateRangeKey>('current');
+  const [customRange, setCustomRange] = useState<CustomRange>({ from: '2025-01-01', to: '2025-10-31' });
+
+  const { revenueData, advisors, revenueBar, subtitle } = useMemo(
+    () => getRangeData(dateRange, customRange),
+    [dateRange, customRange],
+  );
 
   return (
     <div className="p-6">
@@ -56,8 +63,7 @@ export default function FirmDashboard() {
       <div className="flex items-center justify-between mb-5">
         <div>
           <h2 className="text-xl font-bold text-gray-900">Firm Overview</h2>
-          <p className="text-sm text-gray-500 mt-0.5">YTD Performance · January – October 2025</p>
-        </div>
+          <p className="text-sm text-gray-500 mt-0.5">YTD Performance · January – October 2025</p>        </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowGoalModal(true)}
@@ -120,12 +126,23 @@ export default function FirmDashboard() {
       <div className="flex gap-5">
         {/* Left column */}
         <div className="w-2/3 min-w-0 space-y-5">
-          <RevenueChart data={firmRevenueData} title="Revenue Trend — Actual vs Goal vs Prior Year" />
+          {/* Date range filter + active range label */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-xs text-gray-500 font-medium">{subtitle}</span>
+            <DateRangeFilter
+              value={dateRange}
+              custom={customRange}
+              onChange={setDateRange}
+              onCustomChange={setCustomRange}
+            />
+          </div>
+
+          <RevenueChart data={revenueData} title="Revenue Trend — Actual vs Goal vs Prior Year" />
 
           {/* Advisor Performance table */}
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
             <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-gray-700">Advisor Performance — North Region</h3>
+              <h3 className="text-sm font-semibold text-gray-700">Advisor Performance — Mequon</h3>
               <span className="text-xs text-gray-400">5 of 12 shown</span>
             </div>
             <div className="overflow-x-hidden">
@@ -147,7 +164,7 @@ export default function FirmDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {advisorData.map((adv, i) => {
+                  {advisors.map((adv, i) => {
                     const revPct = pct(adv.revenueActual, adv.revenueGoal);
                     const pctColor = revPct >= 95 ? 'text-green-700' : revPct >= 80 ? 'text-amber-600' : 'text-red-600';
                     return (
@@ -195,16 +212,16 @@ export default function FirmDashboard() {
 
           {/* Advisor Revenue vs Goal bar chart */}
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-4">Advisor Revenue vs Goal — North Region</h3>
+            <h3 className="text-sm font-semibold text-gray-700 mb-4">Advisor Revenue vs Goal — Mequon</h3>
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={northRegionRevenueBar} margin={{ top: 4, right: 12, left: 0, bottom: 4 }} barGap={3}>
+              <BarChart data={revenueBar} margin={{ top: 4, right: 12, left: 0, bottom: 4 }} barGap={3}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={fmtShort} tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} width={50} />
                 <Tooltip formatter={(v) => [typeof v === 'number' ? fmtShort(v) : String(v ?? '')]} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="actual" name="Actual" fill="#003366" radius={[3, 3, 0, 0]} maxBarSize={40}>
-                  {northRegionRevenueBar.map((entry) => (
+                  {revenueBar.map((entry) => (
                     <Cell
                       key={entry.name}
                       fill={entry.actual / entry.goal >= 0.95 ? '#16A34A' : entry.actual / entry.goal >= 0.8 ? '#D97706' : '#DC2626'}
