@@ -460,3 +460,105 @@ export const northTeamKPIs = {
   fycActual: 197000,
   fycGoal: 235000,
 };
+
+// ─── Manager Goals ─────────────────────────────────────────────────────────────
+
+export interface StaffRow {
+  id: string;
+  name: string;
+  role: string;
+  region: string;
+}
+
+export type GoalCategory = 'sales' | 'activity' | 'custom';
+export type GoalLevel = 'firm' | 'individual';
+export type GoalRole = 'advisor' | 'staff';
+export type GoalUnit = 'dollar' | 'number' | 'percent';
+
+export interface ManagerGoal {
+  id: string;
+  category: GoalCategory;
+  level: GoalLevel;
+  role?: GoalRole;
+  personId?: string;
+  personName?: string;
+  metricName: string;
+  shortName: string;
+  unit: GoalUnit;
+  annualTarget: number;
+  minTarget: number;
+  quarterlyTarget: number;
+  monthlyTarget: number;
+  weeklyTarget: number;
+  ytdActual: number;
+}
+
+export const staffData: StaffRow[] = [
+  { id: 'staff-1', name: 'Linda Park', role: 'Operations Manager', region: 'North' },
+  { id: 'staff-2', name: 'James Okonkwo', role: 'Client Services Associate', region: 'North' },
+  { id: 'staff-3', name: 'Priya Nair', role: 'Scheduling Coordinator', region: 'South' },
+  { id: 'staff-4', name: 'Tom Reyes', role: 'Financial Planning Associate', region: 'South' },
+];
+
+export const managerGoals: ManagerGoal[] = [
+  // ── Firm-level Sales ──
+  { id: 'fg-1',  category: 'sales',    level: 'firm', metricName: 'Total Revenue',         shortName: 'Revenue',      unit: 'dollar',  annualTarget: 4200000, minTarget: 3780000, quarterlyTarget: 1050000, monthlyTarget: 350000, weeklyTarget: 80769,  ytdActual: 3100000 },
+  { id: 'fg-2',  category: 'sales',    level: 'firm', metricName: 'Total AUM',              shortName: 'AUM',          unit: 'dollar',  annualTarget: 210000000, minTarget: 189000000, quarterlyTarget: 52500000, monthlyTarget: 17500000, weeklyTarget: 4038462, ytdActual: 185000000 },
+  { id: 'fg-3',  category: 'sales',    level: 'firm', metricName: 'FYC',                    shortName: 'FYC',          unit: 'dollar',  annualTarget: 820000,  minTarget: 738000,  quarterlyTarget: 205000,  monthlyTarget: 68333,  weeklyTarget: 15769,  ytdActual: 620000 },
+  { id: 'fg-4',  category: 'sales',    level: 'firm', metricName: 'GDC',                    shortName: 'GDC',          unit: 'dollar',  annualTarget: 950000,  minTarget: 855000,  quarterlyTarget: 237500,  monthlyTarget: 79167,  weeklyTarget: 18269,  ytdActual: 810000 },
+  { id: 'fg-5',  category: 'sales',    level: 'firm', metricName: 'New Premium',            shortName: 'Premium',      unit: 'dollar',  annualTarget: 1200000, minTarget: 1080000, quarterlyTarget: 300000,  monthlyTarget: 100000, weeklyTarget: 23077,  ytdActual: 870000 },
+  { id: 'fg-6',  category: 'sales',    level: 'firm', metricName: 'New AUM',                shortName: 'New AUM',      unit: 'dollar',  annualTarget: 18000000, minTarget: 16200000, quarterlyTarget: 4500000, monthlyTarget: 1500000, weeklyTarget: 346154, ytdActual: 14200000 },
+  { id: 'fg-7',  category: 'sales',    level: 'firm', metricName: 'New NM Clients',         shortName: 'New Clients',  unit: 'number',  annualTarget: 120,     minTarget: 108,     quarterlyTarget: 30,      monthlyTarget: 10,     weeklyTarget: 2,      ytdActual: 89 },
+  { id: 'fg-8',  category: 'sales',    level: 'firm', metricName: 'P&L',                    shortName: 'P&L',          unit: 'dollar',  annualTarget: 800000,  minTarget: 720000,  quarterlyTarget: 200000,  monthlyTarget: 66667,  weeklyTarget: 15385,  ytdActual: 710000 },
+  // ── Firm-level Activity ──
+  { id: 'fa-1',  category: 'activity', level: 'firm', metricName: 'New Households',         shortName: 'New HH',       unit: 'number',  annualTarget: 80,      minTarget: 64,      quarterlyTarget: 20,      monthlyTarget: 7,      weeklyTarget: 2,      ytdActual: 67 },
+  { id: 'fa-2',  category: 'activity', level: 'firm', metricName: 'Qualified Suspects',     shortName: 'QS',           unit: 'number',  annualTarget: 400,     minTarget: 320,     quarterlyTarget: 100,     monthlyTarget: 33,     weeklyTarget: 8,      ytdActual: 318 },
+  { id: 'fa-3',  category: 'activity', level: 'firm', metricName: 'Referrals',              shortName: 'Referrals',    unit: 'number',  annualTarget: 300,     minTarget: 240,     quarterlyTarget: 75,      monthlyTarget: 25,     weeklyTarget: 6,      ytdActual: 241 },
+  { id: 'fa-4',  category: 'activity', level: 'firm', metricName: 'First-Field Meetings',   shortName: 'FF Meetings',  unit: 'number',  annualTarget: 200,     minTarget: 160,     quarterlyTarget: 50,      monthlyTarget: 17,     weeklyTarget: 4,      ytdActual: 174 },
+  { id: 'fa-5',  category: 'activity', level: 'firm', metricName: 'Meetings Held',          shortName: 'Meetings',     unit: 'number',  annualTarget: 600,     minTarget: 480,     quarterlyTarget: 150,     monthlyTarget: 50,     weeklyTarget: 12,     ytdActual: 512 },
+  { id: 'fa-6',  category: 'activity', level: 'firm', metricName: 'Opens',                  shortName: 'Opens',        unit: 'number',  annualTarget: 160,     minTarget: 128,     quarterlyTarget: 40,      monthlyTarget: 13,     weeklyTarget: 3,      ytdActual: 128 },
+  { id: 'fa-7',  category: 'activity', level: 'firm', metricName: 'Closes',                 shortName: 'Closes',       unit: 'number',  annualTarget: 120,     minTarget: 96,      quarterlyTarget: 30,      monthlyTarget: 10,     weeklyTarget: 2,      ytdActual: 89 },
+  // ── Individual advisor Sales (5 advisors × 3 metrics) ──
+  { id: 'ia-s1', category: 'sales',    level: 'individual', role: 'advisor', personId: 'sarah-mitchell', personName: 'Sarah Mitchell', metricName: 'New NM Clients', shortName: 'New Clients', unit: 'number', annualTarget: 24, minTarget: 20, quarterlyTarget: 6, monthlyTarget: 2, weeklyTarget: 1, ytdActual: 19 },
+  { id: 'ia-s2', category: 'sales',    level: 'individual', role: 'advisor', personId: 'sarah-mitchell', personName: 'Sarah Mitchell', metricName: 'New Premium',    shortName: 'Premium',     unit: 'dollar', annualTarget: 240000, minTarget: 200000, quarterlyTarget: 60000, monthlyTarget: 20000, weeklyTarget: 4615, ytdActual: 187000 },
+  { id: 'ia-s3', category: 'sales',    level: 'individual', role: 'advisor', personId: 'sarah-mitchell', personName: 'Sarah Mitchell', metricName: 'New AUM',        shortName: 'New AUM',     unit: 'dollar', annualTarget: 3600000, minTarget: 3000000, quarterlyTarget: 900000, monthlyTarget: 300000, weeklyTarget: 69231, ytdActual: 2900000 },
+  { id: 'ib-s1', category: 'sales',    level: 'individual', role: 'advisor', personId: 'james-wilson',   personName: 'James Wilson',   metricName: 'New NM Clients', shortName: 'New Clients', unit: 'number', annualTarget: 20, minTarget: 16, quarterlyTarget: 5, monthlyTarget: 2, weeklyTarget: 1, ytdActual: 14 },
+  { id: 'ib-s2', category: 'sales',    level: 'individual', role: 'advisor', personId: 'james-wilson',   personName: 'James Wilson',   metricName: 'New Premium',    shortName: 'Premium',     unit: 'dollar', annualTarget: 200000, minTarget: 160000, quarterlyTarget: 50000, monthlyTarget: 16667, weeklyTarget: 3846, ytdActual: 142000 },
+  { id: 'ib-s3', category: 'sales',    level: 'individual', role: 'advisor', personId: 'james-wilson',   personName: 'James Wilson',   metricName: 'New AUM',        shortName: 'New AUM',     unit: 'dollar', annualTarget: 3000000, minTarget: 2400000, quarterlyTarget: 750000, monthlyTarget: 250000, weeklyTarget: 57692, ytdActual: 2100000 },
+  { id: 'ic-s1', category: 'sales',    level: 'individual', role: 'advisor', personId: 'emily-chen',     personName: 'Emily Chen',     metricName: 'New NM Clients', shortName: 'New Clients', unit: 'number', annualTarget: 18, minTarget: 14, quarterlyTarget: 5, monthlyTarget: 2, weeklyTarget: 1, ytdActual: 17 },
+  { id: 'ic-s2', category: 'sales',    level: 'individual', role: 'advisor', personId: 'emily-chen',     personName: 'Emily Chen',     metricName: 'New Premium',    shortName: 'Premium',     unit: 'dollar', annualTarget: 180000, minTarget: 144000, quarterlyTarget: 45000, monthlyTarget: 15000, weeklyTarget: 3462, ytdActual: 174000 },
+  { id: 'ic-s3', category: 'sales',    level: 'individual', role: 'advisor', personId: 'emily-chen',     personName: 'Emily Chen',     metricName: 'New AUM',        shortName: 'New AUM',     unit: 'dollar', annualTarget: 2700000, minTarget: 2160000, quarterlyTarget: 675000, monthlyTarget: 225000, weeklyTarget: 51923, ytdActual: 2650000 },
+  { id: 'id-s1', category: 'sales',    level: 'individual', role: 'advisor', personId: 'michael-torres', personName: 'Michael Torres', metricName: 'New NM Clients', shortName: 'New Clients', unit: 'number', annualTarget: 22, minTarget: 18, quarterlyTarget: 6, monthlyTarget: 2, weeklyTarget: 1, ytdActual: 13 },
+  { id: 'id-s2', category: 'sales',    level: 'individual', role: 'advisor', personId: 'michael-torres', personName: 'Michael Torres', metricName: 'New Premium',    shortName: 'Premium',     unit: 'dollar', annualTarget: 220000, minTarget: 176000, quarterlyTarget: 55000, monthlyTarget: 18333, weeklyTarget: 4231, ytdActual: 131000 },
+  { id: 'id-s3', category: 'sales',    level: 'individual', role: 'advisor', personId: 'michael-torres', personName: 'Michael Torres', metricName: 'New AUM',        shortName: 'New AUM',     unit: 'dollar', annualTarget: 3300000, minTarget: 2640000, quarterlyTarget: 825000, monthlyTarget: 275000, weeklyTarget: 63462, ytdActual: 2000000 },
+  { id: 'ie-s1', category: 'sales',    level: 'individual', role: 'advisor', personId: 'ashley-nguyen',  personName: 'Ashley Nguyen',  metricName: 'New NM Clients', shortName: 'New Clients', unit: 'number', annualTarget: 16, minTarget: 13, quarterlyTarget: 4, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 15 },
+  { id: 'ie-s2', category: 'sales',    level: 'individual', role: 'advisor', personId: 'ashley-nguyen',  personName: 'Ashley Nguyen',  metricName: 'New Premium',    shortName: 'Premium',     unit: 'dollar', annualTarget: 160000, minTarget: 128000, quarterlyTarget: 40000, monthlyTarget: 13333, weeklyTarget: 3077, ytdActual: 156000 },
+  { id: 'ie-s3', category: 'sales',    level: 'individual', role: 'advisor', personId: 'ashley-nguyen',  personName: 'Ashley Nguyen',  metricName: 'New AUM',        shortName: 'New AUM',     unit: 'dollar', annualTarget: 2400000, minTarget: 1920000, quarterlyTarget: 600000, monthlyTarget: 200000, weeklyTarget: 46154, ytdActual: 2350000 },
+  // ── Individual staff Sales ──
+  { id: 'st-s1', category: 'sales',    level: 'individual', role: 'staff', personId: 'staff-1', personName: 'Linda Park',     metricName: 'New NM Clients', shortName: 'New Clients', unit: 'number', annualTarget: 8,  minTarget: 6, quarterlyTarget: 2, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 6 },
+  { id: 'st-s2', category: 'sales',    level: 'individual', role: 'staff', personId: 'staff-4', personName: 'Tom Reyes',      metricName: 'New NM Clients', shortName: 'New Clients', unit: 'number', annualTarget: 10, minTarget: 8, quarterlyTarget: 3, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 8 },
+  // ── Individual advisor Activity (5 advisors × 3 metrics) ──
+  { id: 'ia-a1', category: 'activity', level: 'individual', role: 'advisor', personId: 'sarah-mitchell', personName: 'Sarah Mitchell', metricName: 'New Households', shortName: 'New HH',    unit: 'number', annualTarget: 16, minTarget: 13, quarterlyTarget: 4, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 13 },
+  { id: 'ia-a2', category: 'activity', level: 'individual', role: 'advisor', personId: 'sarah-mitchell', personName: 'Sarah Mitchell', metricName: 'Meetings Held',  shortName: 'Meetings',  unit: 'number', annualTarget: 120, minTarget: 96, quarterlyTarget: 30, monthlyTarget: 10, weeklyTarget: 2, ytdActual: 103 },
+  { id: 'ia-a3', category: 'activity', level: 'individual', role: 'advisor', personId: 'sarah-mitchell', personName: 'Sarah Mitchell', metricName: 'Referrals',      shortName: 'Referrals', unit: 'number', annualTarget: 60, minTarget: 48, quarterlyTarget: 15, monthlyTarget: 5, weeklyTarget: 1, ytdActual: 52 },
+  { id: 'ib-a1', category: 'activity', level: 'individual', role: 'advisor', personId: 'james-wilson',   personName: 'James Wilson',   metricName: 'New Households', shortName: 'New HH',    unit: 'number', annualTarget: 14, minTarget: 11, quarterlyTarget: 4, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 9 },
+  { id: 'ib-a2', category: 'activity', level: 'individual', role: 'advisor', personId: 'james-wilson',   personName: 'James Wilson',   metricName: 'Meetings Held',  shortName: 'Meetings',  unit: 'number', annualTarget: 100, minTarget: 80, quarterlyTarget: 25, monthlyTarget: 8, weeklyTarget: 2, ytdActual: 76 },
+  { id: 'ib-a3', category: 'activity', level: 'individual', role: 'advisor', personId: 'james-wilson',   personName: 'James Wilson',   metricName: 'Referrals',      shortName: 'Referrals', unit: 'number', annualTarget: 50, minTarget: 40, quarterlyTarget: 13, monthlyTarget: 4, weeklyTarget: 1, ytdActual: 37 },
+  { id: 'ic-a1', category: 'activity', level: 'individual', role: 'advisor', personId: 'emily-chen',     personName: 'Emily Chen',     metricName: 'New Households', shortName: 'New HH',    unit: 'number', annualTarget: 12, minTarget: 10, quarterlyTarget: 3, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 12 },
+  { id: 'ic-a2', category: 'activity', level: 'individual', role: 'advisor', personId: 'emily-chen',     personName: 'Emily Chen',     metricName: 'Meetings Held',  shortName: 'Meetings',  unit: 'number', annualTarget: 90,  minTarget: 72, quarterlyTarget: 23, monthlyTarget: 8, weeklyTarget: 2, ytdActual: 88 },
+  { id: 'ic-a3', category: 'activity', level: 'individual', role: 'advisor', personId: 'emily-chen',     personName: 'Emily Chen',     metricName: 'Referrals',      shortName: 'Referrals', unit: 'number', annualTarget: 45, minTarget: 36, quarterlyTarget: 11, monthlyTarget: 4, weeklyTarget: 1, ytdActual: 44 },
+  { id: 'id-a1', category: 'activity', level: 'individual', role: 'advisor', personId: 'michael-torres', personName: 'Michael Torres', metricName: 'New Households', shortName: 'New HH',    unit: 'number', annualTarget: 15, minTarget: 12, quarterlyTarget: 4, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 9 },
+  { id: 'id-a2', category: 'activity', level: 'individual', role: 'advisor', personId: 'michael-torres', personName: 'Michael Torres', metricName: 'Meetings Held',  shortName: 'Meetings',  unit: 'number', annualTarget: 110, minTarget: 88, quarterlyTarget: 28, monthlyTarget: 9, weeklyTarget: 2, ytdActual: 74 },
+  { id: 'id-a3', category: 'activity', level: 'individual', role: 'advisor', personId: 'michael-torres', personName: 'Michael Torres', metricName: 'Referrals',      shortName: 'Referrals', unit: 'number', annualTarget: 55, minTarget: 44, quarterlyTarget: 14, monthlyTarget: 5, weeklyTarget: 1, ytdActual: 32 },
+  { id: 'ie-a1', category: 'activity', level: 'individual', role: 'advisor', personId: 'ashley-nguyen',  personName: 'Ashley Nguyen',  metricName: 'New Households', shortName: 'New HH',    unit: 'number', annualTarget: 10, minTarget: 8,  quarterlyTarget: 3, monthlyTarget: 1, weeklyTarget: 1, ytdActual: 10 },
+  { id: 'ie-a2', category: 'activity', level: 'individual', role: 'advisor', personId: 'ashley-nguyen',  personName: 'Ashley Nguyen',  metricName: 'Meetings Held',  shortName: 'Meetings',  unit: 'number', annualTarget: 80,  minTarget: 64, quarterlyTarget: 20, monthlyTarget: 7, weeklyTarget: 2, ytdActual: 79 },
+  { id: 'ie-a3', category: 'activity', level: 'individual', role: 'advisor', personId: 'ashley-nguyen',  personName: 'Ashley Nguyen',  metricName: 'Referrals',      shortName: 'Referrals', unit: 'number', annualTarget: 40, minTarget: 32, quarterlyTarget: 10, monthlyTarget: 3, weeklyTarget: 1, ytdActual: 39 },
+  // ── Individual staff Activity ──
+  { id: 'st-a1', category: 'activity', level: 'individual', role: 'staff', personId: 'staff-1', personName: 'Linda Park',    metricName: 'HH Scheduled',       shortName: 'HH Sched',    unit: 'number', annualTarget: 40,  minTarget: 32, quarterlyTarget: 10, monthlyTarget: 3, weeklyTarget: 1, ytdActual: 33 },
+  { id: 'st-a2', category: 'activity', level: 'individual', role: 'staff', personId: 'staff-1', personName: 'Linda Park',    metricName: 'Meetings Scheduled', shortName: 'Mtgs Sched',  unit: 'number', annualTarget: 200, minTarget: 160, quarterlyTarget: 50, monthlyTarget: 17, weeklyTarget: 4, ytdActual: 168 },
+  { id: 'st-a3', category: 'activity', level: 'individual', role: 'staff', personId: 'staff-2', personName: 'James Okonkwo', metricName: 'Client Follow-ups',  shortName: 'Follow-ups',  unit: 'number', annualTarget: 300, minTarget: 240, quarterlyTarget: 75, monthlyTarget: 25, weeklyTarget: 6, ytdActual: 261 },
+  { id: 'st-a4', category: 'activity', level: 'individual', role: 'staff', personId: 'staff-2', personName: 'James Okonkwo', metricName: 'Outreach Calls',     shortName: 'Outreach',    unit: 'number', annualTarget: 500, minTarget: 400, quarterlyTarget: 125, monthlyTarget: 42, weeklyTarget: 10, ytdActual: 420 },
+  { id: 'st-a5', category: 'activity', level: 'individual', role: 'staff', personId: 'staff-3', personName: 'Priya Nair',    metricName: 'Meetings Scheduled', shortName: 'Mtgs Sched',  unit: 'number', annualTarget: 180, minTarget: 144, quarterlyTarget: 45, monthlyTarget: 15, weeklyTarget: 3, ytdActual: 157 },
+  { id: 'st-a6', category: 'activity', level: 'individual', role: 'staff', personId: 'staff-4', personName: 'Tom Reyes',     metricName: 'Plans Completed',    shortName: 'Plans',       unit: 'number', annualTarget: 60,  minTarget: 48, quarterlyTarget: 15, monthlyTarget: 5, weeklyTarget: 1, ytdActual: 49 },
+  { id: 'st-a7', category: 'activity', level: 'individual', role: 'staff', personId: 'staff-4', personName: 'Tom Reyes',     metricName: 'Outreach Calls',     shortName: 'Outreach',    unit: 'number', annualTarget: 240, minTarget: 192, quarterlyTarget: 60, monthlyTarget: 20, weeklyTarget: 5, ytdActual: 198 },
+];
