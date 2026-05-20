@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import OnboardingPage from './pages/OnboardingPage';
 import FirmDashboard from './pages/FirmDashboard';
@@ -8,7 +8,7 @@ import ManageGoalsPage from './pages/ManageGoalsPage';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/onboard" element={<OnboardingPage />} />
         <Route
@@ -28,6 +28,6 @@ export default function App() {
           }
         />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
