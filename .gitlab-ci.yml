@@ -17,6 +17,7 @@ pages:
 
       npm ci --registry=https://registry.npmjs.org/
     - npm run build
+    - rm -rf public
     - mv dist public
   artifacts:
     paths:
