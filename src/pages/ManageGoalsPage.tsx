@@ -66,10 +66,37 @@ const TABLE_METRICS: MetricDefinition[] = [
 
 const FUNNEL_STEPS: { key: string; label: string }[] = [
   { key: 'Referrals', label: 'Referrals' },
-  { key: 'FF Meetings', label: 'First-Field Meetings' },
+  { key: 'FF Meetings', label: 'Fact Finder Meetings' },
   { key: 'Meetings', label: 'Meetings Held' },
   { key: 'Opens', label: 'Opens' },
   { key: 'Closes', label: 'Closes' },
+];
+
+const ROLE_DEFINITIONS = [
+  { key: 'mfr', label: 'Managing Financial Representative' },
+  { key: 'fr', label: 'Financial Representative' },
+  { key: 'afr', label: 'Associate Financial Representative' },
+  { key: 'field-staff', label: 'Field Staff' },
+];
+
+interface RoleGoal {
+  id: string;
+  roleKey: string;
+  metricName: string;
+  annualTarget: number;
+  minTarget: number;
+  ytdActual: number;
+  unit: 'dollar' | 'number';
+}
+
+const ROLE_GOALS: RoleGoal[] = [
+  { id: 'rg-1', roleKey: 'mfr', metricName: 'Total Revenue', annualTarget: 500000, minTarget: 400000, ytdActual: 380000, unit: 'dollar' },
+  { id: 'rg-2', roleKey: 'mfr', metricName: 'New Clients', annualTarget: 30, minTarget: 24, ytdActual: 26, unit: 'number' },
+  { id: 'rg-3', roleKey: 'fr', metricName: 'Total Revenue', annualTarget: 200000, minTarget: 160000, ytdActual: 175000, unit: 'dollar' },
+  { id: 'rg-4', roleKey: 'fr', metricName: 'New Households', annualTarget: 20, minTarget: 16, ytdActual: 14, unit: 'number' },
+  { id: 'rg-5', roleKey: 'afr', metricName: 'New Clients', annualTarget: 12, minTarget: 9, ytdActual: 8, unit: 'number' },
+  { id: 'rg-6', roleKey: 'afr', metricName: 'Meetings', annualTarget: 80, minTarget: 64, ytdActual: 55, unit: 'number' },
+  { id: 'rg-7', roleKey: 'field-staff', metricName: 'Client Contacts', annualTarget: 400, minTarget: 320, ytdActual: 310, unit: 'number' },
 ];
 
 function fmt(n: number, unit: 'dollar' | 'number' | 'percent'): string {
@@ -405,6 +432,7 @@ export default function ManageGoalsPage() {
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
   const [roleFilter, setRoleFilter] = useState<GoalRole | 'all'>('all');
   const [firmOpen, setFirmOpen] = useState(true);
+  const [roleOpen, setRoleOpen] = useState(true);
   const [individualOpen, setIndividualOpen] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
@@ -614,10 +642,74 @@ export default function ManageGoalsPage() {
         {showIndividualSection ? (
           <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <SectionHeader
+              title="Role-Level Goals"
+              isOpen={roleOpen}
+              onToggle={() => setRoleOpen((v) => !v)}
+              action={<SectionActionButton label="Edit" icon={<Pencil size={14} />} onClick={() => setShowCreateModal(true)} />}
+            />
+
+            {roleOpen ? (
+              <div className="p-5">
+                <p className="text-xs text-gray-500 mb-4">Goals assigned to advisors by role type. These targets apply to all advisors holding the specified role.</p>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {ROLE_DEFINITIONS.map((roleDef) => {
+                    const goals = ROLE_GOALS.filter((g) => g.roleKey === roleDef.key);
+                    return (
+                      <div key={roleDef.key} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                        <div className="flex items-center justify-between mb-3 gap-3">
+                          <h3 className="text-sm font-semibold text-gray-800">{roleDef.label}</h3>
+                          <button
+                            type="button"
+                            onClick={() => setShowCreateModal(true)}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100 flex-shrink-0"
+                          >
+                            <Plus size={12} />
+                            Add Goal
+                          </button>
+                        </div>
+                        {goals.length === 0 ? (
+                          <p className="text-xs text-gray-400 py-2">No goals set for this role.</p>
+                        ) : (
+                          <div className="space-y-3">
+                            {goals.map((goal) => {
+                              const progress = pct(goal.ytdActual, goal.annualTarget);
+                              const status = getStatusConfig(progress);
+                              return (
+                                <div key={goal.id} className="bg-white rounded-md border border-gray-200 p-3">
+                                  <div className="flex items-center justify-between gap-2 mb-2">
+                                    <p className="text-xs font-semibold text-gray-800">{goal.metricName}</p>
+                                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status.badgeClass}`}>
+                                      {status.label}
+                                    </span>
+                                  </div>
+                                  <div className="h-1.5 rounded-full bg-gray-100 mb-1.5">
+                                    <div className={`h-1.5 rounded-full ${status.barClass}`} style={{ width: `${Math.min(progress, 100)}%` }} />
+                                  </div>
+                                  <div className="flex items-center justify-between text-xs text-gray-500">
+                                    <span className={`font-semibold ${status.textClass}`}>{progress}% of target</span>
+                                    <span>Target: {fmt(goal.annualTarget, goal.unit)} · Min: {fmt(goal.minTarget, goal.unit)}</span>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {showIndividualSection ? (
+          <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <SectionHeader
               title="Individual Goals"
               isOpen={individualOpen}
               onToggle={() => setIndividualOpen((open) => !open)}
-              action={<SectionActionButton label="Add Goal" icon={<Plus size={14} />} onClick={() => setShowCreateModal(true)} />}
+              action={<SectionActionButton label="Edit" icon={<Pencil size={14} />} onClick={() => setShowCreateModal(true)} />}
             />
 
             {individualOpen ? (

@@ -45,12 +45,15 @@ interface SubTargetRowProps {
   suggested: string;
   value: string;
   onChange: (v: string) => void;
+  minValue: string;
+  onMinChange: (v: string) => void;
   unit: Unit;
   open: boolean;
   onToggle: () => void;
 }
 
-function SubTargetRow({ label, suggested, value, onChange, unit, open, onToggle }: SubTargetRowProps) {
+function SubTargetRow({ label, suggested, value, onChange, minValue, onMinChange, unit, open, onToggle }: SubTargetRowProps) {
+  const suggestedMin = suggested ? String(Math.round(parseFloat(suggested) * 0.9)) : '';
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
       <button
@@ -69,30 +72,62 @@ function SubTargetRow({ label, suggested, value, onChange, unit, open, onToggle 
         </div>
       </button>
       {open && (
-        <div className="px-4 py-3 space-y-2">
-          {suggested && (
-            <p className="text-xs text-gray-400">
-              Suggested ({label.toLowerCase()}): {unit === '$' ? fmt(suggested) : suggested}
-              <button
-                type="button"
-                className="ml-2 text-blue-600 hover:underline"
-                onClick={() => onChange(suggested)}
-              >
-                Use this
-              </button>
-            </p>
-          )}
-          <div className="flex items-center gap-2">
-            {unit === '$' && <span className="text-sm text-gray-500">$</span>}
-            <input
-              type="number"
-              min="0"
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder={suggested || '0'}
-              className="flex-1 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
-            />
-            {unit === 'count' && <span className="text-xs text-gray-400 w-12">count</span>}
+        <div className="px-4 py-3 space-y-3">
+          {/* Target */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Target</p>
+            {suggested && (
+              <p className="text-xs text-gray-400">
+                Suggested: {unit === '$' ? fmt(suggested) : suggested}
+                <button
+                  type="button"
+                  className="ml-2 text-blue-600 hover:underline"
+                  onClick={() => onChange(suggested)}
+                >
+                  Use this
+                </button>
+              </p>
+            )}
+            <div className="flex items-center gap-2">
+              {unit === '$' && <span className="text-sm text-gray-500">$</span>}
+              <input
+                type="number"
+                min="0"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder={suggested || '0'}
+                className="flex-1 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
+              />
+              {unit === 'count' && <span className="text-xs text-gray-400 w-12">count</span>}
+            </div>
+          </div>
+          {/* Minimum Target */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Minimum Target</p>
+            {suggestedMin && (
+              <p className="text-xs text-gray-400">
+                Suggested: {unit === '$' ? fmt(suggestedMin) : suggestedMin}
+                <button
+                  type="button"
+                  className="ml-2 text-blue-600 hover:underline"
+                  onClick={() => onMinChange(suggestedMin)}
+                >
+                  Use this
+                </button>
+              </p>
+            )}
+            <div className="flex items-center gap-2">
+              {unit === '$' && <span className="text-sm text-gray-500">$</span>}
+              <input
+                type="number"
+                min="0"
+                value={minValue}
+                onChange={(e) => onMinChange(e.target.value)}
+                placeholder={suggestedMin || '0'}
+                className="flex-1 border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
+              />
+              {unit === 'count' && <span className="text-xs text-gray-400 w-12">count</span>}
+            </div>
           </div>
         </div>
       )}
@@ -117,8 +152,11 @@ export default function CreateGoalModal({ open = true, onClose }: Props) {
   const [annualTarget, setAnnualTarget] = useState('');
   const [minTarget, setMinTarget] = useState('');
   const [quarterlyTarget, setQuarterlyTarget] = useState('');
+  const [quarterlyMinTarget, setQuarterlyMinTarget] = useState('');
   const [monthlyTarget, setMonthlyTarget] = useState('');
+  const [monthlyMinTarget, setMonthlyMinTarget] = useState('');
   const [weeklyTarget, setWeeklyTarget] = useState('');
+  const [weeklyMinTarget, setWeeklyMinTarget] = useState('');
   const [openQuarterly, setOpenQuarterly] = useState(false);
   const [openMonthly, setOpenMonthly] = useState(false);
   const [openWeekly, setOpenWeekly] = useState(false);
@@ -394,9 +432,9 @@ export default function CreateGoalModal({ open = true, onClose }: Props) {
                 </p>
                 {(
                   [
-                    { key: 'quarterly', label: TIMEFRAME_LABELS.quarterly, suggested: suggestedQ, value: quarterlyTarget, onChange: setQuarterlyTarget, open: openQuarterly, onToggle: () => setOpenQuarterly((v) => !v) },
-                    { key: 'monthly', label: TIMEFRAME_LABELS.monthly, suggested: suggestedM, value: monthlyTarget, onChange: setMonthlyTarget, open: openMonthly, onToggle: () => setOpenMonthly((v) => !v) },
-                    { key: 'weekly', label: TIMEFRAME_LABELS.weekly, suggested: suggestedW, value: weeklyTarget, onChange: setWeeklyTarget, open: openWeekly, onToggle: () => setOpenWeekly((v) => !v) },
+                    { key: 'quarterly', label: TIMEFRAME_LABELS.quarterly, suggested: suggestedQ, value: quarterlyTarget, onChange: setQuarterlyTarget, minValue: quarterlyMinTarget, onMinChange: setQuarterlyMinTarget, open: openQuarterly, onToggle: () => setOpenQuarterly((v) => !v) },
+                    { key: 'monthly', label: TIMEFRAME_LABELS.monthly, suggested: suggestedM, value: monthlyTarget, onChange: setMonthlyTarget, minValue: monthlyMinTarget, onMinChange: setMonthlyMinTarget, open: openMonthly, onToggle: () => setOpenMonthly((v) => !v) },
+                    { key: 'weekly', label: TIMEFRAME_LABELS.weekly, suggested: suggestedW, value: weeklyTarget, onChange: setWeeklyTarget, minValue: weeklyMinTarget, onMinChange: setWeeklyMinTarget, open: openWeekly, onToggle: () => setOpenWeekly((v) => !v) },
                   ] as const
                 ).map((row) => (
                   <SubTargetRow
@@ -405,6 +443,8 @@ export default function CreateGoalModal({ open = true, onClose }: Props) {
                     suggested={row.suggested}
                     value={row.value}
                     onChange={row.onChange}
+                    minValue={row.minValue}
+                    onMinChange={row.onMinChange}
                     unit={category === 'custom' ? unit : (selectedMetric.includes('$') || selectedMetric.toLowerCase().includes('aum') || selectedMetric.toLowerCase().includes('revenue') || selectedMetric.toLowerCase().includes('gdc') || selectedMetric.toLowerCase().includes('fyc') || selectedMetric.toLowerCase().includes('premium') ? '$' : 'count')}
                     open={row.open}
                     onToggle={row.onToggle}

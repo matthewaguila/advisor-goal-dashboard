@@ -47,7 +47,6 @@ const navSections: NavSection[] = [
         items: [
           { path: '/firm', label: 'Goal Tracking' },
           { path: '/manage-goals', label: 'Manage Goals' },
-          { path: '/individual', label: 'Advisors' },
         ],
       },
       {
