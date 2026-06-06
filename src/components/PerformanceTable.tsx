@@ -17,71 +17,86 @@ function pct(actual: number, goal: number) {
 }
 
 function StatusBadge({ status }: { status: TeamRow['status'] }) {
-  const cfg = {
-    'on-track': 'bg-green-100 text-green-800',
-    'behind': 'bg-red-100 text-red-700',
-    'near-miss': 'bg-amber-100 text-amber-800',
+  const badgeClass = {
+    'on-track': 'lw-badge lw-badge--success',
+    'behind': 'lw-badge lw-badge--critical',
+    'near-miss': 'lw-badge lw-badge--warning',
   }[status];
   const label = { 'on-track': 'On Track', behind: 'Behind', 'near-miss': 'Near Miss' }[status];
-  return <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${cfg}`}>{label}</span>;
+  return <span className={badgeClass}>{label}</span>;
 }
 
 function PctCell({ actual, goal }: { actual: number; goal: number }) {
   const p = pct(actual, goal);
-  const color = p >= 95 ? 'text-green-700' : p >= 80 ? 'text-amber-600' : 'text-red-600';
-  return <span className={`text-sm font-semibold ${color}`}>{p}%</span>;
+  const color = p >= 95 ? 'var(--lt-color-comm-success-fg)' : p >= 80 ? 'var(--lt-color-comm-warning-fg)' : 'var(--lt-color-comm-critical-fg)';
+  return <span style={{ fontWeight: 600, color }}>{p}%</span>;
 }
 
 export default function PerformanceTable({ teams, onSelect }: PerformanceTableProps) {
+  const thStyle: React.CSSProperties = {
+    padding: '0.5rem 1rem',
+    fontSize: 'var(--lt-type-font-size-150)',
+    fontWeight: 'var(--lt-type-font-weight-medium)' as unknown as number,
+    color: 'var(--lt-color-content-secondary)',
+    textTransform: 'uppercase' as const,
+    letterSpacing: '0.06em',
+    background: 'var(--lt-color-neutral-1)',
+    borderBottom: '1px solid var(--lt-color-border-subtle)',
+  };
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-      <div className="px-4 py-3 border-b border-gray-100">
-        <h3 className="text-sm font-semibold text-gray-700">Team Performance</h3>
+    <div className="lw-widget-card" style={{ overflow: 'hidden' }}>
+      <div style={{ padding: '0.75rem 1rem', borderBottom: '1px solid var(--lt-color-border-subtle)' }}>
+        <h3 style={{ margin: 0, fontSize: 'var(--lt-type-font-size-175)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-default)' }}>Team Performance</h3>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--lt-type-font-size-175)' }}>
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-100">
-              <th className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                <span className="flex items-center gap-1">Team <ChevronsUpDown size={12} /></span>
+            <tr>
+              <th style={{ ...thStyle, textAlign: 'left' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>Team <ChevronsUpDown size={12} /></span>
               </th>
-              <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                <span className="flex items-center justify-end gap-1">Advisors <ChevronsUpDown size={12} /></span>
+              <th style={{ ...thStyle, textAlign: 'right' }}>
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.25rem' }}>Advisors <ChevronsUpDown size={12} /></span>
               </th>
-              <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                <span className="flex items-center justify-end gap-1">Revenue YTD <ChevronsUpDown size={12} /></span>
+              <th style={{ ...thStyle, textAlign: 'right' }}>
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.25rem' }}>Revenue YTD <ChevronsUpDown size={12} /></span>
               </th>
-              <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Rev %</th>
-              <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">New HH</th>
-              <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">AUM</th>
-              <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">FYC</th>
-              <th className="text-center px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+              {['Rev %', 'New HH', 'AUM', 'FYC', 'Status'].map(h => (
+                <th key={h} style={{ ...thStyle, textAlign: h === 'Status' ? 'center' : 'right' }}>{h}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {teams.map((team, i) => (
               <tr
                 key={team.id}
-                className={`border-b border-gray-50 hover:bg-blue-50 transition-colors cursor-pointer ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}
+                style={{
+                  borderBottom: '1px solid var(--lt-color-border-subtle)',
+                  background: i % 2 === 0 ? 'var(--lt-color-background-default)' : 'var(--lt-color-neutral-1)',
+                  cursor: 'pointer',
+                  transition: 'background 0.15s',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = 'var(--lt-color-ultramarine-1)')}
+                onMouseLeave={e => (e.currentTarget.style.background = i % 2 === 0 ? 'var(--lt-color-background-default)' : 'var(--lt-color-neutral-1)')}
                 onClick={() => onSelect?.(team.id)}
               >
-                <td className="px-4 py-3 font-medium text-blue-700 hover:underline">{team.name}</td>
-                <td className="px-4 py-3 text-right text-gray-600">{team.advisorCount}</td>
-                <td className="px-4 py-3 text-right font-semibold text-gray-900">{fmt(team.revenueActual)}</td>
-                <td className="px-4 py-3 text-right"><PctCell actual={team.revenueActual} goal={team.revenueGoal} /></td>
-                <td className="px-4 py-3 text-right">
-                  <span className="text-gray-900">{team.newHHActual}</span>
-                  <span className="text-gray-400 text-xs ml-1">/ {team.newHHGoal}</span>
+                <td style={{ padding: '0.75rem 1rem', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-actionable-enabled)' }}>{team.name}</td>
+                <td style={{ padding: '0.75rem 1rem', textAlign: 'right', color: 'var(--lt-color-content-secondary)' }}>{team.advisorCount}</td>
+                <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: 600, color: 'var(--lt-color-content-default)' }}>{fmt(team.revenueActual)}</td>
+                <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}><PctCell actual={team.revenueActual} goal={team.revenueGoal} /></td>
+                <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                  <span style={{ color: 'var(--lt-color-content-default)' }}>{team.newHHActual}</span>
+                  <span style={{ color: 'var(--lt-color-content-secondary)', fontSize: 'var(--lt-type-font-size-150)', marginLeft: '0.25rem' }}>/ {team.newHHGoal}</span>
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <span className="text-gray-900">${team.aumActual}M</span>
-                  <span className="text-gray-400 text-xs ml-1">/ ${team.aumGoal}M</span>
+                <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                  <span style={{ color: 'var(--lt-color-content-default)' }}>${team.aumActual}M</span>
+                  <span style={{ color: 'var(--lt-color-content-secondary)', fontSize: 'var(--lt-type-font-size-150)', marginLeft: '0.25rem' }}>/ ${team.aumGoal}M</span>
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <span className="text-gray-900">${(team.fycActual / 1000).toFixed(0)}K</span>
-                  <span className="text-gray-400 text-xs ml-1">/ ${(team.fycGoal / 1000).toFixed(0)}K</span>
+                <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                  <span style={{ color: 'var(--lt-color-content-default)' }}>${(team.fycActual / 1000).toFixed(0)}K</span>
+                  <span style={{ color: 'var(--lt-color-content-secondary)', fontSize: 'var(--lt-type-font-size-150)', marginLeft: '0.25rem' }}>/ ${(team.fycGoal / 1000).toFixed(0)}K</span>
                 </td>
-                <td className="px-4 py-3 text-center"><StatusBadge status={team.status} /></td>
+                <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}><StatusBadge status={team.status} /></td>
               </tr>
             ))}
           </tbody>

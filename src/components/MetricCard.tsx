@@ -12,29 +12,58 @@ interface MetricCardProps {
 }
 
 function getStatusConfig(pct: number) {
-  if (pct >= 95) return { badge: 'On Track', badgeCls: 'bg-green-100 text-green-800', border: 'border-green-200' };
-  if (pct >= 80) return { badge: 'Near Miss', badgeCls: 'bg-amber-100 text-amber-800', border: 'border-amber-200' };
-  return { badge: 'Behind', badgeCls: 'bg-red-100 text-red-800', border: 'border-red-200' };
+  if (pct >= 95) return {
+    badge: 'On Track',
+    badgeCls: 'lw-badge lw-badge--success',
+  };
+  if (pct >= 80) return {
+    badge: 'Near Miss',
+    badgeCls: 'lw-badge lw-badge--warning',
+  };
+  return {
+    badge: 'Behind',
+    badgeCls: 'lw-badge lw-badge--critical',
+  };
 }
 
 export default function MetricCard({ title, actual, goal, pct, trend, prefix = '', suffix = '' }: MetricCardProps) {
-  const { badge, badgeCls, border } = getStatusConfig(pct);
+  const { badge, badgeCls } = getStatusConfig(pct);
+  const trendColor = trend !== undefined
+    ? (trend > 0 ? 'var(--lt-color-comm-success-fg)' : trend < 0 ? 'var(--lt-color-comm-critical-fg)' : 'var(--lt-color-content-secondary)')
+    : '';
   return (
-    <div className={`bg-white rounded-lg border ${border} shadow-sm p-4 flex flex-col gap-2`}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{title}</span>
-        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${badgeCls}`}>{badge}</span>
+    <div className="lw-widget-card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span style={{
+          fontSize: 'var(--lt-type-font-size-150)',
+          fontWeight: 'var(--lt-type-font-weight-medium)',
+          color: 'var(--lt-color-content-secondary)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.06em',
+        }}>{title}</span>
+        <span className={badgeCls}>{badge}</span>
       </div>
-      <div className="flex items-end gap-2">
-        <span className="text-3xl font-bold text-gray-900">{prefix}{actual}{suffix}</span>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.5rem' }}>
+        <span style={{
+          fontSize: 'var(--lt-type-font-size-300)',
+          fontWeight: 600,
+          color: 'var(--lt-color-content-default)',
+          lineHeight: 1.1,
+        }}>{prefix}{actual}{suffix}</span>
         {trend !== undefined && (
-          <span className={`flex items-center text-sm mb-1 ${trend > 0 ? 'text-green-600' : trend < 0 ? 'text-red-500' : 'text-gray-400'}`}>
-            {trend > 0 ? <TrendingUp size={14} className="mr-0.5" /> : trend < 0 ? <TrendingDown size={14} className="mr-0.5" /> : <Minus size={14} className="mr-0.5" />}
+          <span style={{ display: 'flex', alignItems: 'center', fontSize: 'var(--lt-type-font-size-175)', color: trendColor, marginBottom: '0.125rem' }}>
+            {trend > 0
+              ? <TrendingUp size={13} style={{ marginRight: '0.125rem' }} />
+              : trend < 0
+              ? <TrendingDown size={13} style={{ marginRight: '0.125rem' }} />
+              : <Minus size={13} style={{ marginRight: '0.125rem' }} />}
             {Math.abs(trend)}%
           </span>
         )}
       </div>
-      <p className="text-xs text-gray-400">Goal: {prefix}{goal}{suffix}</p>
+      <p style={{ fontSize: 'var(--lt-type-font-size-150)', color: 'var(--lt-color-content-secondary)', margin: 0 }}>
+        Goal: {prefix}{goal}{suffix}
+      </p>
       <GoalProgressBar label="" actual={`${prefix}${actual}${suffix}`} goal={`${prefix}${goal}${suffix}`} pct={pct} showValues={false} />
     </div>
   );

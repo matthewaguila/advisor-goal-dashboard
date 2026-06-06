@@ -8,29 +8,29 @@ interface CoachingAlertProps {
 const levelConfig = {
   critical: {
     icon: XCircle,
-    bg: 'bg-red-50',
-    border: 'border-red-200',
-    iconColor: 'text-red-600',
-    titleColor: 'text-red-800',
-    badgeCls: 'bg-red-100 text-red-700',
+    bgVar: 'var(--lt-color-comm-critical-bg)',
+    borderVar: 'var(--lt-color-comm-critical-fg)',
+    iconColorVar: 'var(--lt-color-comm-critical-fg)',
+    titleColorVar: 'var(--lt-color-comm-critical-fg)',
+    badgeClass: 'lw-badge lw-badge--critical',
     badgeLabel: 'Critical',
   },
   warning: {
     icon: AlertTriangle,
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
-    iconColor: 'text-amber-600',
-    titleColor: 'text-amber-800',
-    badgeCls: 'bg-amber-100 text-amber-700',
+    bgVar: 'var(--lt-color-comm-warning-bg)',
+    borderVar: 'var(--lt-color-comm-warning-fg)',
+    iconColorVar: 'var(--lt-color-comm-warning-fg)',
+    titleColorVar: 'var(--lt-color-comm-warning-fg)',
+    badgeClass: 'lw-badge lw-badge--warning',
     badgeLabel: 'Action Needed',
   },
   info: {
     icon: Info,
-    bg: 'bg-blue-50',
-    border: 'border-blue-200',
-    iconColor: 'text-blue-600',
-    titleColor: 'text-blue-800',
-    badgeCls: 'bg-blue-100 text-blue-700',
+    bgVar: 'var(--lt-color-comm-info-bg)',
+    borderVar: 'var(--lt-color-comm-info-fg)',
+    iconColorVar: 'var(--lt-color-comm-info-fg)',
+    titleColorVar: 'var(--lt-color-comm-info-fg)',
+    badgeClass: 'lw-badge',
     badgeLabel: 'Insight',
   },
 };
@@ -39,17 +39,32 @@ export default function CoachingAlertCard({ alert }: CoachingAlertProps) {
   const cfg = levelConfig[alert.level];
   const IconComp = cfg.icon;
   return (
-    <div className={`${cfg.bg} border ${cfg.border} rounded-lg p-3 mb-2`}>
-      <div className="flex items-start gap-2">
-        <IconComp size={16} className={`${cfg.iconColor} mt-0.5 flex-shrink-0`} />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className={`text-xs font-bold ${cfg.titleColor}`}>{alert.title}</span>
-            <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${cfg.badgeCls}`}>{cfg.badgeLabel}</span>
+    <div style={{
+      background: cfg.bgVar,
+      border: `1px solid ${cfg.borderVar}`,
+      borderRadius: 'var(--lt-border-radius-large)',
+      padding: '0.75rem',
+      marginBottom: '0.5rem',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+        <IconComp size={15} style={{ color: cfg.iconColorVar, marginTop: '0.0625rem', flexShrink: 0 }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+            <span style={{
+              fontSize: 'var(--lt-type-font-size-175)',
+              fontWeight: 'var(--lt-type-font-weight-medium)',
+              color: cfg.titleColorVar,
+            }}>{alert.title}</span>
+            <span className={cfg.badgeClass}>{cfg.badgeLabel}</span>
           </div>
-          <p className="text-xs text-gray-600 leading-relaxed">{alert.description}</p>
+          <p style={{ fontSize: 'var(--lt-type-font-size-175)', color: 'var(--lt-color-content-default)', margin: 0, lineHeight: 1.5 }}>{alert.description}</p>
           {alert.action && (
-            <button className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900 transition-colors">
+            <button style={{
+              marginTop: '0.375rem', display: 'flex', alignItems: 'center', gap: '0.25rem',
+              fontSize: 'var(--lt-type-font-size-175)', fontWeight: 'var(--lt-type-font-weight-medium)',
+              color: 'var(--lt-color-actionable-enabled)',
+              background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+            }}>
               {alert.action} <ChevronRight size={12} />
             </button>
           )}

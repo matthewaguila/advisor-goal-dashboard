@@ -7,6 +7,7 @@ import GoalProgressBar from '../components/GoalProgressBar';
 import { StatusBadge } from '../components/PerformanceTable';
 import GoalStructureModal from '../components/GoalStructureModal';
 import DateRangeFilter from '../components/DateRangeFilter';
+import WidgetCard from '../components/WidgetCard';
 import { getRangeData } from '../utils/dateRangeData';
 import type { DateRangeKey, CustomRange } from '../utils/dateRangeData';
 import {
@@ -26,7 +27,7 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts';
-import { ChevronsUpDown, Settings } from 'lucide-react';
+import { ChevronsUpDown, Settings, X } from 'lucide-react';
 
 function fmt(n: number) {
   if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
@@ -47,6 +48,7 @@ function pct(actual: number, goal: number) {
 export default function FirmDashboard() {
   const navigate = useNavigate();
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [showBanner, setShowBanner] = useState(true);
   const [dateRange, setDateRange] = useState<DateRangeKey>('current');
   const [customRange, setCustomRange] = useState<CustomRange>({ from: '2025-01-01', to: '2025-10-31' });
 
@@ -56,35 +58,72 @@ export default function FirmDashboard() {
   );
 
   return (
-    <div className="p-6">
+    <div style={{ padding: '1.5rem' }}>
       {showGoalModal && <GoalStructureModal onClose={() => setShowGoalModal(false)} />}
 
-      {/* Page header */}
-      <div className="flex items-center justify-between mb-5">
+      {/* ── Welcome / Dismissible Instruction banner ── */}
+      {showBanner && (
+        <div className="lw-welcome-banner">
+          <button
+            onClick={() => setShowBanner(false)}
+            style={{
+              position: 'absolute', top: '0.75rem', right: '0.875rem',
+              background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer',
+              color: '#fff', borderRadius: 'var(--lt-border-radius-medium)',
+              width: '1.5rem', height: '1.5rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              transition: 'background 0.15s',
+            }}
+            title="Dismiss"
+          >
+            <X size={13} />
+          </button>
+          <h2 style={{ margin: '0 0 0.375rem', fontSize: 'var(--lt-type-font-size-300)', fontWeight: 'var(--lt-type-font-weight-medium)', lineHeight: 1.2 }}>
+            Welcome!
+          </h2>
+          <p style={{ margin: '0 0 0.75rem', fontSize: 'var(--lt-type-font-size-175)', opacity: 0.85, maxWidth: '40rem', lineHeight: 1.5 }}>
+            Discover your new Goal Tracking Dashboard. Monitor advisor performance, track goals, and identify coaching opportunities across your firm.
+          </p>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button className="lw-btn" style={{ borderColor: 'rgba(255,255,255,0.5)', color: '#fff', background: 'rgba(255,255,255,0.1)' }}>
+              Learn More
+            </button>
+            <button className="lw-btn" style={{ borderColor: 'rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.7)', background: 'transparent' }}
+              onClick={() => setShowBanner(false)}>
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Page section header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Goal Tracking</h2>
-          <p className="text-sm text-gray-500 mt-0.5">YTD Performance · January – October 2025</p>        </div>
-        <div className="flex items-center gap-3">
+          <h2 style={{ margin: 0, fontSize: 'var(--lt-type-font-size-225)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-default)', lineHeight: 1.2 }}>
+            Goal Tracking
+          </h2>
+          <p style={{ margin: '0.125rem 0 0', fontSize: 'var(--lt-type-font-size-175)', color: 'var(--lt-color-content-secondary)' }}>
+            YTD Performance · January – October 2025
+          </p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <button
             onClick={() => setShowGoalModal(true)}
-            className="flex items-center gap-2 px-3 py-2 text-sm font-medium border border-gray-200 rounded-md bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+            className="lw-btn"
           >
-            <Settings size={15} />
+            <Settings size={14} />
             Goal Settings
           </button>
-          <div className="flex items-center border border-gray-200 rounded-md overflow-hidden text-sm bg-white">
-          {(['Firm', 'Individual'] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => { if (t === 'Individual') navigate('/individual'); }}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                t === 'Firm' ? 'text-white' : 'text-gray-500 hover:bg-gray-50'
-              }`}
-              style={t === 'Firm' ? { background: '#003366' } : {}}
-            >
-              {t}
-            </button>
-          ))}
+          <div className="lw-seg-tabs-rect">
+            {(['Firm', 'Individual'] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => { if (t === 'Individual') navigate('/individual'); }}
+                className={`lw-seg-tab-rect${t === 'Firm' ? ' lw-seg-tab-rect--active' : ''}`}
+              >
+                {t}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -127,8 +166,8 @@ export default function FirmDashboard() {
         {/* Left column */}
         <div className="w-2/3 min-w-0 space-y-5">
           {/* Date range filter + active range label */}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-xs text-gray-500 font-medium">{subtitle}</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 'var(--lt-type-font-size-175)', color: 'var(--lt-color-content-secondary)', fontWeight: 'var(--lt-type-font-weight-medium)' }}>{subtitle}</span>
             <DateRangeFilter
               value={dateRange}
               custom={customRange}
@@ -139,105 +178,110 @@ export default function FirmDashboard() {
 
           <RevenueChart data={revenueData} title="Revenue Trend — Actual vs Goal vs Prior Year" />
 
-          {/* Advisor Performance table */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-gray-700">Advisor Performance — Mequon</h3>
-              <span className="text-xs text-gray-400">5 of 12 shown</span>
-            </div>
-            <div className="overflow-x-hidden">
-              <table className="w-full text-sm">
+          {/* Advisor Performance table — WidgetCard with header action icons */}
+          <WidgetCard
+            title="Advisor Performance — Mequon"
+            noBodyPad
+            badge={<span style={{ fontSize: 'var(--lt-type-font-size-150)', color: 'var(--lt-color-content-secondary)' }}>5 of 12 shown</span>}
+            onOpen={() => navigate('/team')}
+          >
+            <div style={{ overflowX: 'hidden' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--lt-type-font-size-175)' }}>
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-100">
-                    <th className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      <span className="flex items-center gap-1">Advisor <ChevronsUpDown size={11} /></span>
+                  <tr style={{ background: 'var(--lt-color-neutral-1)', borderBottom: '1px solid var(--lt-color-border-subtle)' }}>
+                    <th style={{ textAlign: 'left', padding: '0.5rem 1rem', fontSize: 'var(--lt-type-font-size-150)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>Advisor <ChevronsUpDown size={11} /></span>
                     </th>
-                    <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      <span className="flex items-center justify-end gap-1">Revenue YTD <ChevronsUpDown size={11} /></span>
+                    <th style={{ textAlign: 'right', padding: '0.5rem 1rem', fontSize: 'var(--lt-type-font-size-150)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.25rem' }}>Revenue YTD <ChevronsUpDown size={11} /></span>
                     </th>
-                    <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Rev %</th>
-                    <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">New HH</th>
-                    <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">AUM</th>
-                    <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Meetings Kept</th>
-                    <th className="text-right px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">FYC</th>
-                    <th className="text-center px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+                    {['Rev %', 'New HH', 'AUM', 'Meetings Kept', 'FYC', 'Status'].map(h => (
+                      <th key={h} style={{ textAlign: h === 'Status' ? 'center' : 'right', padding: '0.5rem 1rem', fontSize: 'var(--lt-type-font-size-150)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {advisors.map((adv, i) => {
                     const revPct = pct(adv.revenueActual, adv.revenueGoal);
-                    const pctColor = revPct >= 95 ? 'text-green-700' : revPct >= 80 ? 'text-amber-600' : 'text-red-600';
+                    const pctColorVar = revPct >= 95 ? 'var(--lt-color-comm-success-fg)' : revPct >= 80 ? 'var(--lt-color-comm-warning-fg)' : 'var(--lt-color-comm-critical-fg)';
                     return (
                       <tr
                         key={adv.id}
-                        className={`border-b border-gray-50 hover:bg-blue-50 cursor-pointer transition-colors ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}
+                        style={{
+                          borderBottom: '1px solid var(--lt-color-border-subtle)',
+                          background: i % 2 === 0 ? 'var(--lt-color-background-default)' : 'var(--lt-color-neutral-1)',
+                          cursor: 'pointer',
+                          transition: 'background 0.15s',
+                        }}
+                        onMouseEnter={e => (e.currentTarget.style.background = 'var(--lt-color-ultramarine-1)')}
+                        onMouseLeave={e => (e.currentTarget.style.background = i % 2 === 0 ? 'var(--lt-color-background-default)' : 'var(--lt-color-neutral-1)')}
                         onClick={() => navigate('/individual')}
                       >
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                              style={{ background: adv.avatarColor }}>
+                        <td style={{ padding: '0.75rem 1rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+                            <div style={{ width: '1.75rem', height: '1.75rem', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '0.6875rem', fontWeight: 600, flexShrink: 0, background: adv.avatarColor }}>
                               {adv.initials}
                             </div>
                             <div>
-                              <div className="font-medium text-blue-700 hover:underline text-sm">{adv.name}</div>
-                              <div className="text-xs text-gray-400">{adv.title}</div>
+                              <div style={{ fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-actionable-enabled)' }}>{adv.name}</div>
+                              <div style={{ fontSize: 'var(--lt-type-font-size-150)', color: 'var(--lt-color-content-secondary)' }}>{adv.title}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-right font-semibold text-gray-900">{fmtShort(adv.revenueActual)}</td>
-                        <td className="px-4 py-3 text-right"><span className={`text-sm font-semibold ${pctColor}`}>{revPct}%</span></td>
-                        <td className="px-4 py-3 text-right">
-                          <span className="text-gray-900">{adv.newHHActual}</span>
-                          <span className="text-gray-400 text-xs ml-1">/ {adv.newHHGoal}</span>
+                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: 600, color: 'var(--lt-color-content-default)' }}>{fmtShort(adv.revenueActual)}</td>
+                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}><span style={{ fontWeight: 600, color: pctColorVar }}>{revPct}%</span></td>
+                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                          <span style={{ color: 'var(--lt-color-content-default)' }}>{adv.newHHActual}</span>
+                          <span style={{ color: 'var(--lt-color-content-secondary)', fontSize: 'var(--lt-type-font-size-150)', marginLeft: '0.25rem' }}>/ {adv.newHHGoal}</span>
                         </td>
-                        <td className="px-4 py-3 text-right">
-                          <span className="text-gray-900">${adv.aumActual}M</span>
-                          <span className="text-gray-400 text-xs ml-1">/ ${adv.aumGoal}M</span>
+                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                          <span style={{ color: 'var(--lt-color-content-default)' }}>${adv.aumActual}M</span>
+                          <span style={{ color: 'var(--lt-color-content-secondary)', fontSize: 'var(--lt-type-font-size-150)', marginLeft: '0.25rem' }}>/ ${adv.aumGoal}M</span>
                         </td>
-                        <td className="px-4 py-3 text-right">
-                          <span className="text-gray-900">{adv.meetingsKeptActual}%</span>
+                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right', color: 'var(--lt-color-content-default)' }}>{adv.meetingsKeptActual}%</td>
+                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                          <span style={{ color: adv.fycActual < adv.fycGoal * 0.8 ? 'var(--lt-color-comm-critical-fg)' : 'var(--lt-color-content-default)', fontWeight: adv.fycActual < adv.fycGoal * 0.8 ? 600 : 400 }}>
+                            ${(adv.fycActual / 1000).toFixed(0)}K
+                          </span>
                         </td>
-                        <td className="px-4 py-3 text-right">
-                          <span className={adv.fycActual < adv.fycGoal * 0.8 ? 'text-red-600 font-semibold' : 'text-gray-900'}>${(adv.fycActual / 1000).toFixed(0)}K</span>
-                        </td>
-                        <td className="px-4 py-3 text-center"><StatusBadge status={adv.status} /></td>
+                        <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}><StatusBadge status={adv.status} /></td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-          </div>
+          </WidgetCard>
 
-          {/* Advisor Revenue vs Goal bar chart */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-4">Advisor Revenue vs Goal — Mequon</h3>
+          {/* Advisor Revenue vs Goal bar chart — WidgetCard */}
+          <WidgetCard title="Advisor Revenue vs Goal — Mequon" onOpen={() => navigate('/team')}>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={revenueBar} margin={{ top: 4, right: 12, left: 0, bottom: 4 }} barGap={3}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={fmtShort} tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} width={50} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e9f1" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#5c697f' }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={fmtShort} tick={{ fontSize: 11, fill: '#5c697f' }} axisLine={false} tickLine={false} width={50} />
                 <Tooltip formatter={(v) => [typeof v === 'number' ? fmtShort(v) : String(v ?? '')]} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="actual" name="Actual" fill="#003366" radius={[3, 3, 0, 0]} maxBarSize={40}>
+                <Legend wrapperStyle={{ fontSize: 12, color: '#5c697f' }} />
+                <Bar dataKey="actual" name="Actual" fill="#3157e1" radius={[3, 3, 0, 0]} maxBarSize={40}>
                   {revenueBar.map((entry) => (
                     <Cell
                       key={entry.name}
-                      fill={entry.actual / entry.goal >= 0.95 ? '#16A34A' : entry.actual / entry.goal >= 0.8 ? '#D97706' : '#DC2626'}
+                      fill={entry.actual / entry.goal >= 0.95 ? '#008357' : entry.actual / entry.goal >= 0.8 ? '#c24700' : '#c93939'}
                     />
                   ))}
                 </Bar>
-                <Bar dataKey="goal" name="Goal" fill="#E5E7EB" radius={[3, 3, 0, 0]} maxBarSize={40} />
+                <Bar dataKey="goal" name="Goal" fill="#e5e9f1" radius={[3, 3, 0, 0]} maxBarSize={40} />
               </BarChart>
             </ResponsiveContainer>
-          </div>
+          </WidgetCard>
         </div>
 
         {/* Right sidebar */}
         <div className="w-1/3 flex-shrink-0 space-y-4">
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-4">Team Goal Progress</h3>
+          <WidgetCard
+            title="Team Goal Progress"
+            onOpen={() => navigate('/team')}
+          >
             <GoalProgressBar
               label="Revenue"
               actual={`$${(northTeamKPIs.revenueActual / 1000).toFixed(0)}K`}
@@ -268,38 +312,41 @@ export default function FirmDashboard() {
               goal={`$${(northTeamKPIs.fycGoal / 1000).toFixed(0)}K`}
               pct={pct(northTeamKPIs.fycActual, northTeamKPIs.fycGoal)}
             />
-          </div>
+          </WidgetCard>
 
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-gray-700">Coaching Opportunities</h3>
-              <span className="text-xs font-bold text-white px-2 py-0.5 rounded-full" style={{ background: '#DC2626' }}>
+          <WidgetCard
+            title="Coaching Opportunities"
+            onOpen={() => navigate('/coaching')}
+            badge={
+              <span className="lw-badge lw-badge--critical">
                 {firmCoachingAlerts.length}
               </span>
-            </div>
-            <div className="space-y-0">
+            }
+          >
+            <div style={{ marginTop: '-0.125rem' }}>
               {firmCoachingAlerts.map((alert) => (
                 <CoachingAlertCard key={alert.id} alert={alert} />
               ))}
             </div>
-          </div>
+          </WidgetCard>
 
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Historical Context</h3>
-            <div className="space-y-3">
+          <WidgetCard title="Historical Context">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {firmInsights.map((insight) => (
-                <div key={insight.id} className={`flex items-start gap-2 p-2.5 rounded-md ${
-                  insight.trend === 'positive' ? 'bg-green-50' : insight.trend === 'negative' ? 'bg-red-50' : 'bg-gray-50'
-                }`}>
-                  <span className="text-base flex-shrink-0">{insight.icon}</span>
+                <div key={insight.id} style={{
+                  display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.625rem',
+                  borderRadius: 'var(--lt-border-radius-large)',
+                  background: insight.trend === 'positive' ? 'var(--lt-color-comm-success-bg)' : insight.trend === 'negative' ? 'var(--lt-color-comm-critical-bg)' : 'var(--lt-color-neutral-1)',
+                }}>
+                  <span style={{ fontSize: '1rem', flexShrink: 0 }}>{insight.icon}</span>
                   <div>
-                    <p className="text-xs font-semibold text-gray-800">{insight.title}</p>
-                    <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{insight.description}</p>
+                    <p style={{ margin: 0, fontSize: 'var(--lt-type-font-size-175)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-default)' }}>{insight.title}</p>
+                    <p style={{ margin: '0.125rem 0 0', fontSize: 'var(--lt-type-font-size-150)', color: 'var(--lt-color-content-secondary)', lineHeight: 1.5 }}>{insight.description}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </WidgetCard>
         </div>
       </div>
     </div>

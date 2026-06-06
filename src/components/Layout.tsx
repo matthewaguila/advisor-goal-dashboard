@@ -11,6 +11,11 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
+  HelpCircle,
+  Plus,
+  MessageSquare,
+  User,
+  ExternalLink,
 } from 'lucide-react';
 import { firmCoachingAlerts, firmKPIs } from '../data/mockData';
 
@@ -81,64 +86,93 @@ const navSections: NavSection[] = [
   },
 ];
 
+function getStatus(p: number) {
+  if (p >= 95) return { label: 'On Track',  bg: 'var(--lt-color-green-10)',  fg: 'var(--lt-color-comm-success-fg)' };
+  if (p >= 80) return { label: 'Near Miss', bg: 'var(--lt-color-orange-10)', fg: 'var(--lt-color-comm-warning-fg)' };
+  return              { label: 'Behind',    bg: 'var(--lt-color-red-10)',    fg: 'var(--lt-color-comm-critical-fg)' };
+}
+
+function alertBorderColor(level: string) {
+  if (level === 'critical') return 'var(--lt-color-comm-critical-fg)';
+  if (level === 'warning')  return 'var(--lt-color-comm-warning-fg)';
+  return 'var(--lt-color-comm-info-fg)';
+}
+
+const lastUpdated = new Date().toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })
+  + ' @ ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
 export default function Layout({ children }: LayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
-
+  const [showAlerts, setShowAlerts] = useState(false);
+  const alertRef = useRef<HTMLDivElement>(null);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
     'competitive-edge': true,
     'services': true,
   });
-  const [showAlerts, setShowAlerts] = useState(false);
-  const alertRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    const handleClickOutside = (e: MouseEvent) => {
       if (alertRef.current && !alertRef.current.contains(e.target as Node)) {
         setShowAlerts(false);
       }
-    }
-    if (showAlerts) document.addEventListener('mousedown', handleClickOutside);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showAlerts]);
+  }, []);
 
   const toggleSection = (id: string) =>
-    setCollapsedSections((s) => ({ ...s, [id]: !s[id] }));
+    setCollapsedSections(prev => ({ ...prev, [id]: !prev[id] }));
+
   const toggleGroup = (id: string) =>
-    setCollapsedGroups((g) => ({ ...g, [id]: !g[id] }));
+    setCollapsedGroups(prev => ({ ...prev, [id]: !prev[id] }));
 
   const isActive = (path: string) =>
     path !== '#' && (location.pathname === path || (path === '/firm' && location.pathname === '/'));
 
+  const pct = (a: number, g: number) => Math.round((a / g) * 100);
+
+  const kpiRows = [
+    { label: 'Revenue',        pct: pct(firmKPIs.revenueActual, firmKPIs.revenueGoal) },
+    { label: 'New Households', pct: pct(firmKPIs.newHHActual, firmKPIs.newHHGoal) },
+    { label: 'AUM',            pct: pct(firmKPIs.aumActual * 100, firmKPIs.aumGoal * 100) },
+    { label: 'Meetings Kept',  pct: pct(firmKPIs.meetingsKeptActual, firmKPIs.meetingsKeptGoal) },
+    { label: 'FYC',            pct: pct(firmKPIs.fycActual, firmKPIs.fycGoal) },
+  ];
+
+  const footerLinks = ['Information', 'Linknet', 'Consumer Site', 'Applications', 'CRM', 'CSS'];
+  const supportInfo = '800-342-4820 opt.5  |  Mon – Fri  7am – 6pm CT';
+
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: '#F5F5F5' }}>
-      {/* Sidebar */}
-      <aside className="w-60 flex-shrink-0 flex flex-col" style={{ background: '#003366' }}>
-        {/* Logo */}
-        <div className="px-4 py-4 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            {/* Gem icon */}
-            <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg" className="flex-shrink-0">
+    /* ── Outer shell: left nav + body + utility rail ── */
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--lt-color-background-page)' }}>
+
+      {/* ── Left sidebar — luna neutral design token style ── */}
+      <aside className="w-60 flex-shrink-0 flex flex-col" style={{ background: 'var(--lt-color-neutral-5)', borderRight: '1px solid var(--lt-color-neutral-20)' }}>
+        {/* Logo — matches parent nav height */}
+        <div style={{
+          height: '3rem',
+          flexShrink: 0,
+          padding: '0 1rem',
+          display: 'flex',
+          alignItems: 'center',
+          background: 'var(--lt-color-neutral-5)',
+          borderBottom: '1px solid var(--lt-color-neutral-20)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <svg width="28" height="28" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
               <circle cx="15" cy="15" r="15" fill="#162040"/>
-              {/* Crown top-left */}
               <path d="M15 4 L8 11 L15 11 Z" fill="#3A7FCC"/>
-              {/* Crown top-right */}
               <path d="M15 4 L22 11 L15 11 Z" fill="#5BA8E8"/>
-              {/* Left pavilion */}
               <path d="M8 11 L15 11 L11 20 Z" fill="#2C6BB8"/>
-              {/* Right pavilion */}
               <path d="M22 11 L15 11 L19 20 Z" fill="#6BBEF0"/>
-              {/* Center table */}
               <path d="M15 11 L19 20 L11 20 Z" fill="#90D0FF"/>
-              {/* Culet bottom-left */}
               <path d="M8 11 L11 20 L15 26 Z" fill="#1E54A0"/>
-              {/* Culet bottom-right */}
               <path d="M22 11 L19 20 L15 26 Z" fill="#4A96D8"/>
-              {/* Culet bottom-center */}
               <path d="M11 20 L19 20 L15 26 Z" fill="#AAE0FF"/>
             </svg>
-            <span className="text-white text-sm font-semibold tracking-wide">NM Advisor</span>
+            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--lt-color-content-default)', letterSpacing: '0.025em' }}>NM Advisor</span>
           </div>
         </div>
 
@@ -147,17 +181,19 @@ export default function Layout({ children }: LayoutProps) {
           {navSections.map((section, si) => {
             const sectionCollapsed = collapsedSections[section.id];
             return (
-              <div key={section.id} className={si > 0 ? 'mt-1 border-t border-white/10 pt-1' : ''}>
+              <div key={section.id} style={si > 0 ? { marginTop: '0.25rem', borderTop: '1px solid var(--lt-color-neutral-20)', paddingTop: '0.25rem' } : {}}>
                 {/* Section header */}
                 <button
                   onClick={() => toggleSection(section.id)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-white font-semibold text-sm hover:bg-white/5 transition-colors"
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.625rem 1rem', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lt-color-content-default)', fontWeight: 600, fontSize: '0.875rem' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--lt-color-neutral-10)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
                 >
                   <span>{section.label}</span>
-                  <span className="w-5 h-5 rounded-full border border-white/30 flex items-center justify-center flex-shrink-0">
+                  <span style={{ width: '1.25rem', height: '1.25rem', borderRadius: '50%', border: '1px solid var(--lt-color-neutral-20)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     {sectionCollapsed
-                      ? <ChevronDown size={11} className="text-white/70" />
-                      : <ChevronUp size={11} className="text-white/70" />}
+                      ? <ChevronDown size={11} style={{ color: 'var(--lt-color-content-secondary)' }} />
+                      : <ChevronUp size={11} style={{ color: 'var(--lt-color-content-secondary)' }} />}
                   </span>
                 </button>
 
@@ -168,38 +204,38 @@ export default function Layout({ children }: LayoutProps) {
                       const groupCollapsed = collapsedGroups[group.id];
                       return (
                         <div key={group.id}>
-                          {/* Group header */}
                           <button
                             onClick={() => toggleGroup(group.id)}
-                            className="w-full flex items-center justify-between px-4 py-1.5 text-white/90 font-semibold text-xs hover:bg-white/5 transition-colors"
+                            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.375rem 1rem', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lt-color-content-secondary)', fontWeight: 600, fontSize: '0.75rem' }}
+                            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--lt-color-neutral-10)'; }}
+                            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
                           >
                             <span>{group.label}</span>
                             <ChevronDown
                               size={12}
-                              className={`text-white/50 transition-transform ${groupCollapsed ? '' : 'rotate-180'}`}
+                              style={{ color: 'var(--lt-color-content-secondary)', transition: 'transform 0.15s', transform: groupCollapsed ? 'none' : 'rotate(180deg)' }}
                             />
                           </button>
-
-                          {/* Group items */}
                           {!groupCollapsed && (
                             <div>
                               {group.items.map((item) => {
                                 const active = isActive(item.path);
                                 return (
                                   <button
-                                    key={item.path}
+                                    key={item.path + item.label}
                                     onClick={() => item.path !== '#' && navigate(item.path)}
-                                    className={`w-full text-left pl-6 pr-4 py-1.5 text-sm transition-colors relative ${
-                                      active
-                                        ? 'text-white bg-white/10'
-                                        : 'text-white/65 hover:text-white hover:bg-white/5'
-                                    }`}
+                                    style={{
+                                      width: '100%', textAlign: 'left', paddingLeft: '1.5rem', paddingRight: '1rem', paddingTop: '0.375rem', paddingBottom: '0.375rem',
+                                      fontSize: '0.875rem', position: 'relative', border: 'none', cursor: 'pointer', transition: 'background 0.1s',
+                                      background: active ? 'var(--lt-color-neutral-10)' : 'none',
+                                      color: active ? 'var(--lt-color-actionable-enabled)' : 'var(--lt-color-content-default)',
+                                      fontWeight: active ? 500 : 400,
+                                    }}
+                                    onMouseEnter={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = 'var(--lt-color-neutral-10)'; }}
+                                    onMouseLeave={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
                                   >
                                     {active && (
-                                      <span
-                                        className="absolute left-0 top-1 bottom-1 w-0.5 rounded-r"
-                                        style={{ background: '#fff' }}
-                                      />
+                                      <span className="absolute left-0 top-1 bottom-1 w-0.5 rounded-r" style={{ background: 'var(--lt-color-actionable-enabled)' }} />
                                     )}
                                     {item.label}
                                   </button>
@@ -218,17 +254,18 @@ export default function Layout({ children }: LayoutProps) {
                         <button
                           key={item.path + item.label}
                           onClick={() => item.path !== '#' && navigate(item.path)}
-                          className={`w-full text-left px-4 py-1.5 text-sm transition-colors relative ${
-                            active
-                              ? 'text-white bg-white/10'
-                              : 'text-white/65 hover:text-white hover:bg-white/5'
-                          }`}
+                          style={{
+                            width: '100%', textAlign: 'left', padding: '0.375rem 1rem',
+                            fontSize: '0.875rem', position: 'relative', border: 'none', cursor: 'pointer', transition: 'background 0.1s',
+                            background: active ? 'var(--lt-color-neutral-10)' : 'none',
+                            color: active ? 'var(--lt-color-actionable-enabled)' : 'var(--lt-color-content-default)',
+                            fontWeight: active ? 500 : 400,
+                          }}
+                          onMouseEnter={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = 'var(--lt-color-neutral-10)'; }}
+                          onMouseLeave={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
                         >
                           {active && (
-                            <span
-                              className="absolute left-0 top-1 bottom-1 w-0.5 rounded-r"
-                              style={{ background: '#fff' }}
-                            />
+                            <span className="absolute left-0 top-1 bottom-1 w-0.5 rounded-r" style={{ background: 'var(--lt-color-actionable-enabled)' }} />
                           )}
                           {item.label}
                         </button>
@@ -242,151 +279,254 @@ export default function Layout({ children }: LayoutProps) {
         </nav>
 
         {/* Bottom */}
-        <div className="px-3 py-3 border-t border-white/10">
-          <button className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-white/60 hover:bg-white/8 hover:text-white transition-all">
+        <div style={{ padding: '0.75rem', borderTop: '1px solid var(--lt-color-neutral-20)' }}>
+          <button
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem 0.75rem', borderRadius: '0.375rem', fontSize: '0.875rem', color: 'var(--lt-color-content-secondary)', background: 'none', border: 'none', cursor: 'pointer', transition: 'all 0.15s' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--lt-color-neutral-10)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--lt-color-content-default)'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--lt-color-content-secondary)'; }}
+          >
             <Settings size={16} />
             Settings
           </button>
         </div>
       </aside>
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Top header */}
-        <header className="bg-white border-b border-gray-200 flex-shrink-0 px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div>
-              <h1 className="text-base font-semibold text-gray-900" style={{ color: '#003366' }}>
-                Lakeside Financial Group
-              </h1>
-              <p className="text-xs text-gray-400">Chicago Metro · 33 Advisors</p>
-            </div>
+      {/* ── Main column: page header + content ── */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+
+        {/* ── Page Header — navy global nav matching LP - Global Nav Bar style ── */}
+        <header style={{
+          background: 'var(--lt-color-neutral-90)',
+          borderBottom: 'none',
+          flexShrink: 0,
+          padding: '0 1.5rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '1rem',
+          height: '3rem',
+        }}>
+          {/* Title block */}
+          <div>
+            <h1 style={{
+              margin: 0,
+              fontSize: 'var(--lt-type-font-size-200)',
+              fontWeight: 'var(--lt-type-font-weight-medium)',
+              color: '#ffffff',
+              lineHeight: 1.2,
+            }}>
+              My Dashboard
+            </h1>
+            <p style={{
+              margin: '0.0625rem 0 0',
+              fontSize: '0.6875rem',
+              color: 'rgba(255,255,255,0.5)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+            }}>
+              LAST UPDATED: {lastUpdated}
+            </p>
           </div>
-          <div className="flex items-center gap-3">            {/* Notification */}
-            <div className="relative" ref={alertRef}>
-              <button
-                onClick={() => setShowAlerts((v) => !v)}
-                className="relative p-2 text-gray-500 hover:text-gray-700 transition-colors"
-              >
-                <Bell size={16} />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-red-500" />
-              </button>
 
-              {showAlerts && (() => {
-                const calcPct = (a: number, g: number) => Math.round((a / g) * 100);
-                const kpiRows = [
-                  { label: 'Revenue YTD', pct: calcPct(firmKPIs.revenueActual, firmKPIs.revenueGoal), actual: '$3.1M', goal: '$4.2M' },
-                  { label: 'New Households', pct: calcPct(firmKPIs.newHHActual, firmKPIs.newHHGoal), actual: '67', goal: '80' },
-                  { label: 'AUM', pct: calcPct(firmKPIs.aumActual, firmKPIs.aumGoal), actual: '$185M', goal: '$210M' },
-                  { label: 'Meetings Kept', pct: calcPct(firmKPIs.meetingsKeptActual, firmKPIs.meetingsKeptGoal), actual: '71%', goal: '75%' },
-                ];
-                const getStatus = (p: number) =>
-                  p >= 95 ? { label: 'On Track', color: '#16A34A', bg: '#F0FDF4' }
-                  : p >= 80 ? { label: 'Near Miss', color: '#D97706', bg: '#FFFBEB' }
-                  : { label: 'Behind', color: '#DC2626', bg: '#FEF2F2' };
-                const alertIcon = (level: string) =>
-                  level === 'critical' ? <AlertTriangle size={13} className="text-red-500 flex-shrink-0 mt-0.5" />
-                  : level === 'warning' ? <AlertTriangle size={13} className="text-amber-500 flex-shrink-0 mt-0.5" />
-                  : <Info size={13} className="text-blue-400 flex-shrink-0 mt-0.5" />;
-                const alertBorder = (level: string) =>
-                  level === 'critical' ? 'border-l-red-400' : level === 'warning' ? 'border-l-amber-400' : 'border-l-blue-300';
-
-                return (
-                  <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden">
-                    {/* Panel header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100" style={{ background: '#003366' }}>
-                      <div className="flex items-center gap-2">
-                        <Bell size={14} className="text-white/80" />
-                        <span className="text-sm font-semibold text-white">Alerts & Insights</span>
-                        <span className="text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full font-bold leading-none">
-                          {firmCoachingAlerts.filter(a => a.level !== 'info').length}
-                        </span>
-                      </div>
-                      <button onClick={() => setShowAlerts(false)} className="text-white/60 hover:text-white transition-colors">
-                        <X size={14} />
-                      </button>
-                    </div>
-
-                    <div className="max-h-[440px] overflow-y-auto">
-                      {/* Goal Tracking KPI summary */}
-                      <div className="px-4 pt-3 pb-2">
-                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Goal Tracking</p>
-                        <div className="space-y-1.5">
-                          {kpiRows.map((row) => {
-                            const status = getStatus(row.pct);
-                            const TrendIcon = row.pct >= 95 ? TrendingUp : row.pct >= 80 ? Minus : TrendingDown;
-                            return (
-                              <div key={row.label} className="flex items-center gap-2 py-1.5 px-2 rounded-lg" style={{ background: status.bg }}>
-                                <TrendIcon size={13} style={{ color: status.color }} className="flex-shrink-0" />
-                                <span className="text-xs text-gray-700 flex-1 font-medium">{row.label}</span>
-                                <span className="text-xs font-semibold" style={{ color: status.color }}>{row.pct}%</span>
-                                <span
-                                  className="text-xs font-semibold px-1.5 py-0.5 rounded-full"
-                                  style={{ background: status.color, color: '#fff', fontSize: '10px' }}
-                                >
-                                  {status.label}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="border-t border-gray-100 mx-4" />
-
-                      {/* Coaching opportunities */}
-                      <div className="px-4 pt-3 pb-4">
-                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Coaching Opportunities</p>
-                        <div className="space-y-2">
-                          {firmCoachingAlerts.map((alert) => (
-                            <div
-                              key={alert.id}
-                              className={`border-l-2 pl-2.5 pr-2 py-2 bg-gray-50 rounded-r-lg ${alertBorder(alert.level)}`}
-                            >
-                              <div className="flex items-start gap-1.5">
-                                {alertIcon(alert.level)}
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-xs font-semibold text-gray-800 leading-snug">{alert.title}</p>
-                                  <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{alert.description}</p>
-                                  <p className="text-xs font-medium mt-1" style={{ color: '#003366' }}>→ {alert.action}</p>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Footer */}
-                    <div className="border-t border-gray-100 px-4 py-2.5 bg-gray-50">
-                      <button
-                        onClick={() => { navigate('/coaching'); setShowAlerts(false); }}
-                        className="text-xs font-medium hover:underline"
-                        style={{ color: '#003366' }}
-                      >
-                        View all coaching alerts →
-                      </button>
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
+          {/* Header right actions */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            {/* Dashboard Actions button */}
+            <button className="lw-btn" style={{
+              display: 'flex', alignItems: 'center', gap: '0.375rem',
+              borderColor: 'rgba(255,255,255,0.3)', color: '#fff',
+              background: 'rgba(255,255,255,0.08)',
+            }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.15)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; }}
+            >
+              Dashboard Actions
+              <ChevronDown size={14} />
+            </button>
 
             {/* Avatar */}
-            <button className="flex items-center gap-2 text-sm text-gray-700 hover:text-gray-900">
-              <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ background: '#003366' }}>
+            <button style={{
+              display: 'flex', alignItems: 'center', gap: '0.375rem',
+              background: 'none', border: 'none', cursor: 'pointer',
+            }}>
+              <div style={{
+                width: '1.75rem', height: '1.75rem', borderRadius: '50%',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                background: 'rgba(255,255,255,0.2)', color: '#fff',
+                fontSize: '0.6875rem', fontWeight: 600,
+              }}>
                 MR
               </div>
-              <span className="text-xs font-medium text-gray-600">Mark R.</span>
-              <ChevronDown size={12} className="text-gray-400" />
+              <span style={{ fontSize: 'var(--lt-type-font-size-175)', color: 'rgba(255,255,255,0.85)' }}>Mark R.</span>
+              <ChevronDown size={12} style={{ color: 'rgba(255,255,255,0.5)' }} />
             </button>
           </div>
         </header>
 
-        {/* Page content */}
-        <main className="flex-1 overflow-auto">
-          {children}
-        </main>
+        {/* ── Body: page content + utility rail ── */}
+        <div style={{ flex: 1, display: 'flex', minHeight: 0, overflow: 'hidden' }}>
+          {/* Main page content */}
+          <main style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
+            {children}
+
+            {/* ── NM Portal Footer ── */}
+            <footer className="nm-footer">
+              <div className="nm-footer-links">
+                {footerLinks.map((link, i) => (
+                  <span key={link}>
+                    <a href="#">{link}</a>
+                    {i < footerLinks.length - 1 && <span className="nm-footer-divider">|</span>}
+                  </span>
+                ))}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 0.125rem', marginBottom: '0.375rem' }}>
+                <span style={{ marginRight: '0.375rem' }}>Support: {supportInfo}</span>
+                <span className="nm-footer-divider">|</span>
+                <button>Submit Feedback</button>
+                <span className="nm-footer-divider">|</span>
+                <button>Help Center</button>
+              </div>
+              <p style={{ margin: 0, color: 'var(--lt-color-neutral-60)', fontSize: '0.75rem' }}>
+                © {new Date().getFullYear()} Northwestern Mutual. Member of The Northwestern Mutual Life Insurance Company and its affiliates.
+              </p>
+            </footer>
+          </main>
+
+          {/* ── Right Utility Rail (luna UtilityRailWrapper pattern) ── */}
+          <aside style={{
+            width: '2.75rem',
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            paddingTop: '0.875rem',
+            gap: '0.375rem',
+            background: 'var(--lt-color-background-default)',
+            borderLeft: '1px solid var(--lt-color-border-subtle)',
+            position: 'relative',
+          }}>
+            <button className="lw-util-btn" title="Help"><HelpCircle size={16} /></button>
+
+            {/* Bell — alerts dropdown */}
+            <div style={{ position: 'relative' }} ref={alertRef}>
+              <button
+                className="lw-util-btn"
+                title="Notifications"
+                onClick={() => setShowAlerts(v => !v)}
+                style={{ position: 'relative' }}
+              >
+                <Bell size={16} />
+                <span style={{
+                  position: 'absolute', top: '0.25rem', right: '0.25rem',
+                  width: '0.375rem', height: '0.375rem', borderRadius: '50%',
+                  background: 'var(--lt-color-comm-critical-fg)',
+                }} />
+              </button>
+
+              {showAlerts && (
+                <div style={{
+                  position: 'absolute', right: '2.875rem', top: 0,
+                  width: '20rem', background: 'var(--lt-color-background-default)',
+                  border: '1px solid var(--lt-color-border-subtle)',
+                  borderRadius: 'var(--lt-border-radius-large)',
+                  boxShadow: '0 8px 24px rgba(92,105,127,0.18)',
+                  zIndex: 50, overflow: 'hidden',
+                }}>
+                  {/* Panel header */}
+                  <div style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    padding: '0.75rem 1rem', borderBottom: '1px solid var(--lt-color-border-subtle)',
+                    background: 'var(--nm-navy)',
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <Bell size={13} style={{ color: 'rgba(255,255,255,0.8)' }} />
+                      <span style={{ fontSize: 'var(--lt-type-font-size-175)', fontWeight: 'var(--lt-type-font-weight-medium)', color: '#fff' }}>
+                        Alerts & Insights
+                      </span>
+                      <span style={{
+                        fontSize: '0.6875rem', background: 'var(--lt-color-comm-critical-fg)', color: '#fff',
+                        padding: '0.0625rem 0.375rem', borderRadius: 'var(--lt-border-radius-full)', fontWeight: 600,
+                      }}>
+                        {firmCoachingAlerts.filter(a => a.level !== 'info').length}
+                      </span>
+                    </div>
+                    <button onClick={() => setShowAlerts(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.6)', padding: '0.125rem' }}>
+                      <X size={13} />
+                    </button>
+                  </div>
+
+                  <div style={{ maxHeight: '27rem', overflowY: 'auto' }}>
+                    {/* KPI rows */}
+                    <div style={{ padding: '0.75rem 1rem 0.5rem' }}>
+                      <p style={{ fontSize: 'var(--lt-type-font-size-150)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
+                        Goal Tracking
+                      </p>
+                      {kpiRows.map((row) => {
+                        const status = getStatus(row.pct);
+                        const TrendIcon = row.pct >= 95 ? TrendingUp : row.pct >= 80 ? Minus : TrendingDown;
+                        return (
+                          <div key={row.label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.375rem 0.5rem', borderRadius: 'var(--lt-border-radius-large)', marginBottom: '0.25rem', background: status.bg }}>
+                            <TrendIcon size={12} style={{ color: status.fg, flexShrink: 0 }} />
+                            <span style={{ fontSize: 'var(--lt-type-font-size-175)', color: 'var(--lt-color-content-default)', flex: 1, fontWeight: 'var(--lt-type-font-weight-medium)' }}>{row.label}</span>
+                            <span style={{ fontSize: 'var(--lt-type-font-size-175)', fontWeight: 600, color: status.fg }}>{row.pct}%</span>
+                            <span className="lw-badge" style={{ background: status.fg, color: '#fff', fontSize: '0.6875rem' }}>{status.label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div style={{ borderTop: '1px solid var(--lt-color-border-subtle)', margin: '0 1rem' }} />
+
+                    {/* Coaching alerts */}
+                    <div style={{ padding: '0.75rem 1rem 1rem' }}>
+                      <p style={{ fontSize: 'var(--lt-type-font-size-150)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
+                        Coaching Opportunities
+                      </p>
+                      {firmCoachingAlerts.map((alert) => (
+                        <div key={alert.id} style={{
+                          borderLeft: `2px solid ${alertBorderColor(alert.level)}`,
+                          paddingLeft: '0.625rem', paddingRight: '0.5rem', paddingTop: '0.5rem', paddingBottom: '0.5rem',
+                          background: 'var(--lt-color-neutral-1)', borderRadius: '0 var(--lt-border-radius-large) var(--lt-border-radius-large) 0',
+                          marginBottom: '0.5rem',
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.375rem' }}>
+                            {alert.level === 'critical'
+                              ? <AlertTriangle size={12} style={{ color: 'var(--lt-color-comm-critical-fg)', flexShrink: 0, marginTop: '0.125rem' }} />
+                              : alert.level === 'warning'
+                              ? <AlertTriangle size={12} style={{ color: 'var(--lt-color-comm-warning-fg)', flexShrink: 0, marginTop: '0.125rem' }} />
+                              : <Info size={12} style={{ color: 'var(--lt-color-comm-info-fg)', flexShrink: 0, marginTop: '0.125rem' }} />}
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <p style={{ fontSize: 'var(--lt-type-font-size-175)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-default)', margin: '0 0 0.125rem', lineHeight: 1.3 }}>{alert.title}</p>
+                              <p style={{ fontSize: 'var(--lt-type-font-size-150)', color: 'var(--lt-color-content-secondary)', margin: 0, lineHeight: 1.5 }}>{alert.description}</p>
+                              {alert.action && (
+                                <p style={{ fontSize: 'var(--lt-type-font-size-150)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-actionable-enabled)', margin: '0.25rem 0 0' }}>→ {alert.action}</p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div style={{ borderTop: '1px solid var(--lt-color-border-subtle)', padding: '0.5rem 1rem', background: 'var(--lt-color-neutral-1)' }}>
+                    <button
+                      onClick={() => { navigate('/coaching'); setShowAlerts(false); }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--lt-type-font-size-175)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-actionable-enabled)', padding: 0 }}
+                    >
+                      View all coaching alerts →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button className="lw-util-btn" title="Add"><Plus size={16} /></button>
+            <div style={{ height: '1px', width: '1.5rem', background: 'var(--lt-color-border-subtle)', margin: '0.125rem 0' }} />
+            <button className="lw-util-btn" title="Messages"><MessageSquare size={16} /></button>
+            <button className="lw-util-btn" title="Profile"><User size={16} /></button>
+            <button className="lw-util-btn" title="External"><ExternalLink size={14} /></button>
+          </aside>
+        </div>
       </div>
     </div>
   );

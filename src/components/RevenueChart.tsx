@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import type { MonthlyRevenue } from '../data/mockData';
+import WidgetCard from './WidgetCard';
 
 interface RevenueChartProps {
   data: MonthlyRevenue[];
@@ -25,14 +26,14 @@ function formatRevenue(v: number) {
 const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: { value: number; name: string; color: string }[]; label?: string }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-3 text-sm">
-        <p className="font-semibold text-gray-800 mb-2">{label}</p>
+      <div className="lw-widget-card" style={{ padding: '0.75rem', fontSize: 'var(--lt-type-font-size-175)' }}>
+        <p style={{ fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-default)', marginBottom: '0.5rem' }}>{label}</p>
         {payload.map((entry) => (
           entry.value != null && (
-            <div key={entry.name} className="flex items-center gap-2 mb-1">
-              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: entry.color }} />
-              <span className="text-gray-600">{entry.name}:</span>
-              <span className="font-semibold text-gray-900">{formatRevenue(entry.value)}</span>
+            <div key={entry.name} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+              <span style={{ width: '0.625rem', height: '0.625rem', borderRadius: '50%', flexShrink: 0, background: entry.color }} />
+              <span style={{ color: 'var(--lt-color-content-secondary)' }}>{entry.name}:</span>
+              <span style={{ fontWeight: 600, color: 'var(--lt-color-content-default)' }}>{formatRevenue(entry.value)}</span>
             </div>
           )
         ))}
@@ -44,29 +45,28 @@ const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?:
 
 export default function RevenueChart({ data, title = 'Revenue Trend' }: RevenueChartProps) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-      <h3 className="text-sm font-semibold text-gray-700 mb-4">{title}</h3>
+    <WidgetCard title={title}>
       <ResponsiveContainer width="100%" height={240}>
         <LineChart data={data} margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-          <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-          <YAxis tickFormatter={formatRevenue} tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} width={52} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e9f1" />
+          <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#5c697f' }} axisLine={false} tickLine={false} />
+          <YAxis tickFormatter={formatRevenue} tick={{ fontSize: 11, fill: '#5c697f' }} axisLine={false} tickLine={false} width={52} />
           <Tooltip content={<CustomTooltip />} />
-          <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12, color: '#5c697f' }} />
           <Line
             type="monotone"
             dataKey="actual"
             name="Actual Revenue"
-            stroke="#003366"
+            stroke="#3157e1"
             strokeWidth={2.5}
-            dot={{ r: 3, fill: '#003366' }}
+            dot={{ r: 3, fill: '#3157e1' }}
             connectNulls={false}
           />
           <Line
             type="monotone"
             dataKey="goal"
             name="Firm Goal"
-            stroke="#8B6914"
+            stroke="#9ba7bc"
             strokeWidth={2}
             strokeDasharray="5 4"
             dot={false}
@@ -75,13 +75,13 @@ export default function RevenueChart({ data, title = 'Revenue Trend' }: RevenueC
             type="monotone"
             dataKey="priorYear"
             name="Prior Year"
-            stroke="#9CA3AF"
+            stroke="#c5cedd"
             strokeWidth={1.5}
             strokeDasharray="3 3"
             dot={false}
           />
         </LineChart>
       </ResponsiveContainer>
-    </div>
+    </WidgetCard>
   );
 }

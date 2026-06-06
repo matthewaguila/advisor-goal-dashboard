@@ -5,6 +5,7 @@ import CoachingAlertCard from '../components/CoachingAlert';
 import GoalProgressBar from '../components/GoalProgressBar';
 import GoalStructureModal from '../components/GoalStructureModal';
 import DateRangeFilter from '../components/DateRangeFilter';
+import WidgetCard from '../components/WidgetCard';
 import type { DateRangeKey, CustomRange } from '../utils/dateRangeData';
 import { advisorData, weeklyActivityData, individualCoachingAlerts, individualInsights } from '../data/mockData';
 import {
@@ -43,6 +44,56 @@ function getRangeFactor(range: DateRangeKey, custom: CustomRange): number {
   return 1;
 }
 
+function getStatusFillClass(pctValue: number) {
+  if (pctValue >= 95) return 'lw-bar-fill lw-bar-fill--success';
+  if (pctValue >= 80) return 'lw-bar-fill lw-bar-fill--warning';
+  return 'lw-bar-fill lw-bar-fill--critical';
+}
+
+function getInsightBackground(trend: 'positive' | 'negative' | 'neutral') {
+  if (trend === 'positive') return 'var(--lt-color-comm-success-bg)';
+  if (trend === 'negative') return 'var(--lt-color-comm-critical-bg)';
+  return 'var(--lt-color-neutral-1)';
+}
+
+const pageStyle = { padding: '1.5rem' };
+const sectionTitleStyle = {
+  fontSize: 'var(--lt-type-font-size-225)',
+  fontWeight: 'var(--lt-type-font-weight-medium)',
+  color: 'var(--lt-color-content-default)',
+  margin: 0,
+};
+const cardHeaderStyle = {
+  margin: '0 0 1rem',
+  fontSize: 'var(--lt-type-font-size-175)',
+  fontWeight: 'var(--lt-type-font-weight-medium)',
+  color: 'var(--lt-color-content-default)',
+};
+const bodyTextStyle = { color: 'var(--lt-color-content-default)' };
+const secondaryTextStyle = { color: 'var(--lt-color-content-secondary)' };
+const smallSecondaryTextStyle = {
+  fontSize: 'var(--lt-type-font-size-150)',
+  color: 'var(--lt-color-content-secondary)',
+};
+const smallLabelStyle = {
+  margin: '0 0 0.5rem',
+  fontSize: 'var(--lt-type-font-size-150)',
+  fontWeight: 'var(--lt-type-font-weight-medium)',
+  color: 'var(--lt-color-content-secondary)',
+  textTransform: 'uppercase' as const,
+  letterSpacing: '0.06em',
+};
+const metricValueStyle = {
+  fontSize: 'var(--lt-type-font-size-150)',
+  fontWeight: 600,
+  color: 'var(--lt-color-content-default)',
+};
+const avatarTextStyle = {
+  fontSize: '0.6875rem',
+  fontWeight: 600,
+  color: '#fff',
+};
+
 export default function IndividualDashboard() {
   const navigate = useNavigate();
   const advisor = advisorData[0];
@@ -52,7 +103,6 @@ export default function IndividualDashboard() {
 
   const factor = useMemo(() => getRangeFactor(dateRange, customRange), [dateRange, customRange]);
 
-  // Scale flow metrics; keep stock/rate metrics (AUM, meetingsKept) as-is
   const scaledAdvisor = useMemo(() => ({
     ...advisor,
     revenueActual: scaleValue(advisor.revenueActual, factor),
@@ -64,7 +114,7 @@ export default function IndividualDashboard() {
   }), [advisor, factor]);
 
   const scaledActivity = useMemo(() => {
-    if (dateRange === 'last-quarter') return weeklyActivityData.slice(4); // last 4 weeks
+    if (dateRange === 'last-quarter') return weeklyActivityData.slice(4);
     if (dateRange === 'last-year') return weeklyActivityData.map((w) => ({
       ...w,
       dials: Math.round(w.dials * 0.97),
@@ -85,31 +135,24 @@ export default function IndividualDashboard() {
     : 'Custom range';
 
   return (
-    <div className="p-6">
+    <div style={pageStyle}>
       {showGoalModal && <GoalStructureModal onClose={() => setShowGoalModal(false)} />}
 
-      {/* Page header */}
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">{advisor.name}</h2>
+          <h2 style={sectionTitleStyle}>{advisor.name}</h2>
         </div>
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowGoalModal(true)}
-            className="flex items-center gap-2 px-3 py-2 text-sm font-medium border border-gray-200 rounded-md bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
-          >
+          <button onClick={() => setShowGoalModal(true)} className="lw-btn">
             <Settings size={15} />
             Goal Settings
           </button>
-          <div className="flex items-center border border-gray-200 rounded-md overflow-hidden text-sm bg-white">
+          <div className="lw-seg-tabs-rect">
             {(['Firm', 'Individual'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => { if (t === 'Firm') navigate('/firm'); }}
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  t === 'Individual' ? 'text-white' : 'text-gray-500 hover:bg-gray-50'
-                }`}
-                style={t === 'Individual' ? { background: '#003366' } : {}}
+                className={t === 'Individual' ? 'lw-seg-tab-rect lw-seg-tab-rect--active' : 'lw-seg-tab-rect'}
               >
                 {t}
               </button>
@@ -118,37 +161,41 @@ export default function IndividualDashboard() {
         </div>
       </div>
 
-      {/* Advisor profile card */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 mb-5 flex items-center gap-5">
-        <div
-          className="w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-bold flex-shrink-0"
-          style={{ background: advisor.avatarColor }}
-        >
-          {advisor.initials}
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-0.5">
-            <h3 className="text-lg font-bold text-gray-900">{advisor.name}</h3>
-            <span className="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded-full font-semibold">Near Miss</span>
+      <div className="lw-widget-card" style={{ padding: '1rem', marginBottom: '1.25rem' }}>
+        <div className="flex items-center gap-5">
+          <div
+            className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0"
+            style={{ background: advisor.avatarColor, ...avatarTextStyle }}
+          >
+            {advisor.initials}
           </div>
-          <p className="text-sm text-gray-500">{advisor.title} · {advisor.team}</p>
-          <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
-            <span className="flex items-center gap-1"><Mail size={12} /> sarah.mitchell@lakeside.nm.com</span>
-            <span className="flex items-center gap-1"><Phone size={12} /> (414) 555-0182</span>
-            <span className="flex items-center gap-1"><MapPin size={12} /> Milwaukee, WI</span>
-            <span className="flex items-center gap-1"><Award size={12} /> 8 years at NM</span>
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-0.5">
+              <h3 style={{ ...cardHeaderStyle, margin: 0 }}>{advisor.name}</h3>
+              <span className="lw-badge lw-badge--warning">Near Miss</span>
+            </div>
+            <p style={{ ...secondaryTextStyle, margin: 0, fontSize: 'var(--lt-type-font-size-175)' }}>
+              {advisor.title} · {advisor.team}
+            </p>
+            <div className="flex items-center gap-4 mt-2" style={{ ...smallSecondaryTextStyle }}>
+              <span className="flex items-center gap-1"><Mail size={12} /> sarah.mitchell@lakeside.nm.com</span>
+              <span className="flex items-center gap-1"><Phone size={12} /> (414) 555-0182</span>
+              <span className="flex items-center gap-1"><MapPin size={12} /> Milwaukee, WI</span>
+              <span className="flex items-center gap-1"><Award size={12} /> 8 years at NM</span>
+            </div>
           </div>
-        </div>
-        <div className="text-right">
-          <div className="text-2xl font-bold text-gray-900">${(advisor.revenueActual / 1000).toFixed(0)}K</div>
-          <div className="text-xs text-gray-400">YTD Revenue</div>
-          <div className="text-xs text-amber-600 font-semibold mt-0.5">
-            {pct(advisor.revenueActual, advisor.revenueGoal)}% to ${(advisor.revenueGoal / 1000).toFixed(0)}K goal
+          <div className="text-right">
+            <div style={{ ...bodyTextStyle, fontSize: 'var(--lt-type-font-size-300)', fontWeight: 600 }}>
+              ${(advisor.revenueActual / 1000).toFixed(0)}K
+            </div>
+            <div style={smallSecondaryTextStyle}>YTD Revenue</div>
+            <div style={{ fontSize: 'var(--lt-type-font-size-150)', fontWeight: 600, color: 'var(--lt-color-comm-warning-fg)', marginTop: '0.125rem' }}>
+              {pct(advisor.revenueActual, advisor.revenueGoal)}% to ${(advisor.revenueGoal / 1000).toFixed(0)}K goal
+            </div>
           </div>
         </div>
       </div>
 
-      {/* KPI cards */}
       <div className="grid grid-cols-4 gap-4 mb-5">
         <MetricCard
           title="Revenue YTD"
@@ -180,14 +227,10 @@ export default function IndividualDashboard() {
         />
       </div>
 
-      {/* Charts + sidebar */}
       <div className="flex gap-5">
-        {/* Left column */}
         <div className="w-2/3 min-w-0 space-y-5">
-
-          {/* Shared date range filter */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-xs text-gray-500 font-medium">{rangeSubtitle}</span>
+            <span style={{ ...smallSecondaryTextStyle, fontWeight: 'var(--lt-type-font-weight-medium)' }}>{rangeSubtitle}</span>
             <DateRangeFilter
               value={dateRange}
               custom={customRange}
@@ -196,30 +239,26 @@ export default function IndividualDashboard() {
             />
           </div>
 
-          {/* Weekly activity chart */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-gray-700">Weekly Activity — Last 8 Weeks</h3>
-              <span className="text-xs text-gray-400">Dials · Appointments · New Households</span>
+          <WidgetCard title="Weekly Activity — Last 8 Weeks">
+            <div className="flex justify-end mb-4">
+              <span style={smallSecondaryTextStyle}>Dials · Appointments · New Households</span>
             </div>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={scaledActivity} margin={{ top: 4, right: 12, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e9f1" />
+                <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#5c697f' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#5c697f' }} axisLine={false} tickLine={false} />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 12, color: '#5c697f' }} />
                 <Line type="monotone" dataKey="dials" name="Dials" stroke="#003366" strokeWidth={2.5} dot={{ r: 3, fill: '#003366' }} />
                 <Line type="monotone" dataKey="goalDials" name="Dial Goal" stroke="#003366" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />
                 <Line type="monotone" dataKey="appointments" name="Appointments" stroke="#8B6914" strokeWidth={2} dot={{ r: 3, fill: '#8B6914' }} />
-                <Line type="monotone" dataKey="newHouseholds" name="New Households" stroke="#16A34A" strokeWidth={1.5} strokeDasharray="3 3" dot={false} />
+                <Line type="monotone" dataKey="newHouseholds" name="New Households" stroke="var(--lt-color-comm-success-fg)" strokeWidth={1.5} strokeDasharray="3 3" dot={false} />
               </LineChart>
             </ResponsiveContainer>
-          </div>
+          </WidgetCard>
 
-          {/* Goal breakdown */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-4">Goal Breakdown — All Metrics</h3>
+          <WidgetCard title="Goal Breakdown — All Metrics">
             <div className="grid grid-cols-2 gap-x-8">
               <div>
                 <GoalProgressBar
@@ -256,15 +295,12 @@ export default function IndividualDashboard() {
                 />
               </div>
             </div>
-          </div>
+          </WidgetCard>
 
-          {/* Monthly breakdown — all metrics */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-4">Monthly Breakdown — All Metrics</h3>
+          <WidgetCard title="Monthly Breakdown — All Metrics">
             <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-              {/* Revenue */}
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Revenue</p>
+                <p style={smallLabelStyle}>Revenue</p>
                 <div className="space-y-1.5">
                   {[
                     { month: 'Aug', val: 34200 },
@@ -273,19 +309,18 @@ export default function IndividualDashboard() {
                     { month: 'Nov (est)', val: 31000 },
                   ].map((row) => (
                     <div key={row.month} className="flex items-center gap-2">
-                      <span className="w-16 text-xs text-gray-500 flex-shrink-0">{row.month}</span>
-                      <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                        <div className="h-1.5 rounded-full" style={{ width: `${(row.val / 50000) * 100}%`, background: '#003366' }} />
+                      <span className="w-16 flex-shrink-0" style={smallSecondaryTextStyle}>{row.month}</span>
+                      <div className="lw-bar-track flex-1">
+                        <div className="lw-bar-fill" style={{ width: `${(row.val / 50000) * 100}%`, background: '#003366' }} />
                       </div>
-                      <span className="w-14 text-right text-xs font-semibold text-gray-700">${(row.val / 1000).toFixed(1)}K</span>
+                      <span className="w-14 text-right" style={metricValueStyle}>${(row.val / 1000).toFixed(1)}K</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* New Households */}
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">New Households</p>
+                <p style={smallLabelStyle}>New Households</p>
                 <div className="space-y-1.5">
                   {[
                     { month: 'Aug', val: 3, max: 5 },
@@ -294,19 +329,18 @@ export default function IndividualDashboard() {
                     { month: 'Nov (est)', val: 2, max: 5 },
                   ].map((row) => (
                     <div key={row.month} className="flex items-center gap-2">
-                      <span className="w-16 text-xs text-gray-500 flex-shrink-0">{row.month}</span>
-                      <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                        <div className="h-1.5 rounded-full" style={{ width: `${(row.val / row.max) * 100}%`, background: '#16A34A' }} />
+                      <span className="w-16 flex-shrink-0" style={smallSecondaryTextStyle}>{row.month}</span>
+                      <div className="lw-bar-track flex-1">
+                        <div className="lw-bar-fill lw-bar-fill--success" style={{ width: `${(row.val / row.max) * 100}%` }} />
                       </div>
-                      <span className="w-14 text-right text-xs font-semibold text-gray-700">{row.val} HH</span>
+                      <span className="w-14 text-right" style={metricValueStyle}>{row.val} HH</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* AUM (net new) */}
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">AUM (Net New)</p>
+                <p style={smallLabelStyle}>AUM (Net New)</p>
                 <div className="space-y-1.5">
                   {[
                     { month: 'Aug', val: 1.2, max: 2.0 },
@@ -315,19 +349,18 @@ export default function IndividualDashboard() {
                     { month: 'Nov (est)', val: 0.9, max: 2.0 },
                   ].map((row) => (
                     <div key={row.month} className="flex items-center gap-2">
-                      <span className="w-16 text-xs text-gray-500 flex-shrink-0">{row.month}</span>
-                      <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                        <div className="h-1.5 rounded-full" style={{ width: `${(row.val / row.max) * 100}%`, background: '#7C3AED' }} />
+                      <span className="w-16 flex-shrink-0" style={smallSecondaryTextStyle}>{row.month}</span>
+                      <div className="lw-bar-track flex-1">
+                        <div className="lw-bar-fill" style={{ width: `${(row.val / row.max) * 100}%`, background: 'var(--lt-color-ultramarine-70)' }} />
                       </div>
-                      <span className="w-14 text-right text-xs font-semibold text-gray-700">+${row.val}M</span>
+                      <span className="w-14 text-right" style={metricValueStyle}>+${row.val}M</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* FYC */}
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">FYC</p>
+                <p style={smallLabelStyle}>FYC</p>
                 <div className="space-y-1.5">
                   {[
                     { month: 'Aug', val: 8100, max: 12000 },
@@ -336,19 +369,18 @@ export default function IndividualDashboard() {
                     { month: 'Nov (est)', val: 7300, max: 12000 },
                   ].map((row) => (
                     <div key={row.month} className="flex items-center gap-2">
-                      <span className="w-16 text-xs text-gray-500 flex-shrink-0">{row.month}</span>
-                      <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                        <div className="h-1.5 rounded-full" style={{ width: `${(row.val / row.max) * 100}%`, background: '#8B6914' }} />
+                      <span className="w-16 flex-shrink-0" style={smallSecondaryTextStyle}>{row.month}</span>
+                      <div className="lw-bar-track flex-1">
+                        <div className="lw-bar-fill" style={{ width: `${(row.val / row.max) * 100}%`, background: '#8B6914' }} />
                       </div>
-                      <span className="w-14 text-right text-xs font-semibold text-gray-700">${(row.val / 1000).toFixed(1)}K</span>
+                      <span className="w-14 text-right" style={metricValueStyle}>${(row.val / 1000).toFixed(1)}K</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Meetings Kept */}
               <div className="col-span-2">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Meetings Kept</p>
+                <p style={smallLabelStyle}>Meetings Kept</p>
                 <div className="grid grid-cols-2 gap-x-8 gap-y-1.5">
                   {[
                     { month: 'Aug', val: 89 },
@@ -357,53 +389,47 @@ export default function IndividualDashboard() {
                     { month: 'Nov (est)', val: 90 },
                   ].map((row) => (
                     <div key={row.month} className="flex items-center gap-2">
-                      <span className="w-16 text-xs text-gray-500 flex-shrink-0">{row.month}</span>
-                      <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                        <div
-                          className="h-1.5 rounded-full"
-                          style={{
-                            width: `${row.val}%`,
-                            background: row.val >= 95 ? '#16A34A' : row.val >= 80 ? '#D97706' : '#DC2626',
-                          }}
-                        />
+                      <span className="w-16 flex-shrink-0" style={smallSecondaryTextStyle}>{row.month}</span>
+                      <div className="lw-bar-track flex-1">
+                        <div className={getStatusFillClass(row.val)} style={{ width: `${row.val}%` }} />
                       </div>
-                      <span className="w-10 text-right text-xs font-semibold text-gray-700">{row.val}%</span>
+                      <span className="w-10 text-right" style={metricValueStyle}>{row.val}%</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
-          </div>
+          </WidgetCard>
         </div>
 
-        {/* Right sidebar */}
         <div className="w-1/3 flex-shrink-0 space-y-4">
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-gray-700">Personalized Coaching</h3>
-            </div>
+          <WidgetCard title="Personalized Coaching">
             {individualCoachingAlerts.map((a) => (
               <CoachingAlertCard key={a.id} alert={a} />
             ))}
-          </div>
+          </WidgetCard>
 
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Historical Context</h3>
+          <WidgetCard title="Historical Context">
             <div className="space-y-3">
               {individualInsights.map((insight) => (
-                <div key={insight.id} className={`flex items-start gap-2 p-2.5 rounded-md ${
-                  insight.trend === 'positive' ? 'bg-green-50' : insight.trend === 'negative' ? 'bg-red-50' : 'bg-gray-50'
-                }`}>
-                  <span className="text-base flex-shrink-0">{insight.icon}</span>
+                <div
+                  key={insight.id}
+                  className="flex items-start gap-2 p-2.5 rounded-md"
+                  style={{ background: getInsightBackground(insight.trend) }}
+                >
+                  <span className="flex-shrink-0" style={{ ...bodyTextStyle, fontSize: 'var(--lt-type-font-size-200)' }}>{insight.icon}</span>
                   <div>
-                    <p className="text-xs font-semibold text-gray-800">{insight.title}</p>
-                    <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{insight.description}</p>
+                    <p style={{ margin: 0, fontSize: 'var(--lt-type-font-size-150)', fontWeight: 'var(--lt-type-font-weight-medium)', color: 'var(--lt-color-content-default)' }}>
+                      {insight.title}
+                    </p>
+                    <p style={{ margin: '0.125rem 0 0', fontSize: 'var(--lt-type-font-size-150)', lineHeight: 1.5, color: 'var(--lt-color-content-secondary)' }}>
+                      {insight.description}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-
+          </WidgetCard>
         </div>
       </div>
     </div>
